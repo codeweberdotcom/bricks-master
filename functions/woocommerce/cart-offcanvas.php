@@ -122,7 +122,10 @@ function cw_ajax_add_to_cart() {
 		wp_send_json_error( array( 'message' => esc_html__( 'Invalid product.', 'codeweber' ) ) );
 	}
 
-	$cart_item_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation );
+	// Стандартная проверка WooCommerce (обязательные поля калькулятора, правила заказа):
+	// сам WC()->cart->add_to_cart() её не запускает
+	$passed        = apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variation_id, $variation );
+	$cart_item_key = $passed ? WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation ) : false;
 
 	if ( false === $cart_item_key ) {
 		$notices = wc_get_notices( 'error' );

@@ -82,10 +82,13 @@ $has_gallery   = count( $all_image_ids ) > 1;
 		do_action( 'woocommerce_single_product_summary' );
 		?>
 
+		<?php /* У товара с опциями ссылка на страницу уже стоит вместо кнопки корзины */ ?>
+		<?php if ( ! cw_product_needs_options( $product ) ) : ?>
 		<a href="<?php echo esc_url( $product_url ); ?>" class="btn btn-soft-primary btn-sm mt-3 <?php echo esc_attr( $btn_style ); ?>">
 			<?php esc_html_e( 'View full details', 'codeweber' ); ?>
 			<i class="uil uil-arrow-right ms-1"></i>
 		</a>
+		<?php endif; ?>
 
 	</div>
 	<?php /* ── /Summary ────────────────────────────── */ ?>
