@@ -392,12 +392,38 @@ function perform_enhanced_search($atts)
 
    add_filter('posts_where', $filter_callback);
 
-   $search_query = new WP_Query($args);
+   if (count($post_types) > 1 && $atts['posts_per_page'] > 0) {
+      // Несколько типов: места делятся между типами по очереди, иначе самый «свежий» тип занимает всю выдачу
+      $buckets = array();
+      $total_found_posts = 0;
+      foreach ($post_types as $type) {
+         $type_query = new WP_Query(array_merge($args, array('post_type' => $type, 'fields' => 'ids')));
+         if (!empty($type_query->posts)) {
+            $buckets[] = $type_query->posts;
+            $total_found_posts += $type_query->found_posts;
+         }
+      }
 
-   remove_filter('posts_where', $filter_callback);
+      remove_filter('posts_where', $filter_callback);
 
-   // found_posts содержит общее число совпадений без учёта posts_per_page — второй запрос не нужен
-   $total_found_posts = $search_query->found_posts;
+      $selected = codeweber_search_pick_round_robin($buckets, (int) $atts['posts_per_page']);
+      $search_query = new WP_Query(array(
+         'post_type' => $post_types,
+         'post_status' => 'publish',
+         // Пустой post__in вернул бы все записи, поэтому [0]
+         'post__in' => $selected ? $selected : array(0),
+         'orderby' => 'post__in',
+         'posts_per_page' => max(1, count($selected)),
+         'ignore_sticky_posts' => true,
+      ));
+   } else {
+      $search_query = new WP_Query($args);
+
+      remove_filter('posts_where', $filter_callback);
+
+      // found_posts содержит общее число совпадений без учёта posts_per_page — второй запрос не нужен
+      $total_found_posts = $search_query->found_posts;
+   }
 
    $taxonomy_results = [];
    if ($atts['include_taxonomies']) {
@@ -543,6 +569,35 @@ function perform_enhanced_search($atts)
       'grouped_taxonomies' => $grouped_taxonomies,
       'total_found_posts' => $total_found_posts
    );
+}
+
+/**
+ * Набирает ID записей из нескольких списков по очереди: по одной из каждого.
+ * Каждый тип с совпадениями получает хотя бы одно место, свободные места достаются остальным.
+ *
+ * @param array $buckets Списки ID, по одному на тип записи.
+ * @param int   $limit   Общее число результатов.
+ * @return array
+ */
+function codeweber_search_pick_round_robin($buckets, $limit)
+{
+   $limit = max($limit, count($buckets));
+   $selected = array();
+
+   for ($i = 0; count($selected) < $limit; $i++) {
+      $added = false;
+      foreach ($buckets as $ids) {
+         if (isset($ids[$i]) && count($selected) < $limit) {
+            $selected[] = $ids[$i];
+            $added = true;
+         }
+      }
+      if (!$added) {
+         break;
+      }
+   }
+
+   return $selected;
 }
 
 function search_taxonomy_terms_by_name($keyword, $specific_taxonomy = '')
