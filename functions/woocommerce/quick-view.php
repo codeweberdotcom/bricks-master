@@ -46,6 +46,13 @@ function cw_quick_view_handler() {
 	remove_action( 'woocommerce_before_single_product', 'wc_print_notices', 10 );
 	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_sharing', 50 );
 
+	// Заголовок в модальном окне — h2: h1 уже есть на странице, из которой открыт просмотр
+	remove_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_title', 5 );
+	add_action( 'woocommerce_single_product_summary', 'cw_quick_view_title', 5 );
+
+	// Приоритет выше, чем у калькуляторов опций (EPO вешается на 999999)
+	add_filter( 'woocommerce_get_price_html', 'cw_quick_view_zero_price_html', 1000000, 2 );
+
 	ob_start();
 	get_template_part( 'woocommerce/content-quick-view' );
 	$html = ob_get_clean();
@@ -56,6 +63,25 @@ function cw_quick_view_handler() {
 	add_action( 'woocommerce_single_product_summary', 'woocommerce_template_single_sharing', 50 );
 
 	wp_send_json_success( $html );
+}
+
+function cw_quick_view_title() {
+	the_title( '<h2 class="product_title entry-title">', '</h2>' );
+}
+
+// Плагин опций (Extra Product Options) заменяет нулевую цену своим текстом только на обычных
+// страницах; в AJAX-ответе quick view подставляем тот же текст из его настроек.
+function cw_quick_view_zero_price_html( $price_html, $product ) {
+	$text = get_option( 'tm_epo_replacement_free_price_text' );
+
+	if ( ! $text || $product->is_type( 'grouped' ) ) {
+		return $price_html;
+	}
+
+	// У вариативного товара цена «нулевая», только если нулевые все вариации
+	$amount = $product->is_type( 'variable' ) ? $product->get_variation_price( 'max' ) : $product->get_price();
+
+	return (float) $amount > 0 ? $price_html : '<span class="amount">' . esc_html( $text ) . '</span>';
 }
 
 // ── Helper: текущая страница — страница вишлиста ─────────────────────────────
