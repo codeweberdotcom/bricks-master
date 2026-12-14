@@ -292,7 +292,7 @@ document.addEventListener("DOMContentLoaded", function () {
         // Заголовок группы с количеством в скобках
         const groupHeader = document.createElement("div");
         groupHeader.className =
-          "px-3 py-2 bg-light text-dark fw-bold fs-12 d-flex justify-content-between align-items-center";
+          "px-3 py-2 bg-light text-dark fw-semibold fs-15 d-flex justify-content-between align-items-center";
 
         // Основной заголовок с цифрой в скобках
         const groupTitle = document.createElement("span");
