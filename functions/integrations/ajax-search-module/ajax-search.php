@@ -69,14 +69,13 @@ function codeweber_search_lock_script()
 	var selector = '.search-form input[type="text"], .search-form input.search-form';
 	var loading = <?php echo wp_json_encode(__('Loading search…', 'codeweber')); ?>;
 	var home = <?php echo wp_json_encode(home_url('/')); ?>;
-	var locked = [];
 	var observer = new MutationObserver(scan);
 
 	function scan() {
 		document.querySelectorAll(selector).forEach(function (input) {
 			if (input.dataset.cwLocked) return;
 			input.dataset.cwLocked = '1';
-			locked.push({ input: input, placeholder: input.getAttribute('placeholder') || '' });
+			input.dataset.cwPlaceholder = input.getAttribute('placeholder') || '';
 			input.readOnly = true;
 			input.placeholder = loading;
 			input.style.cursor = 'progress';
@@ -84,34 +83,32 @@ function codeweber_search_lock_script()
 		});
 	}
 
-	function unlock(item) {
-		item.input.readOnly = false;
-		item.input.placeholder = item.placeholder;
-		item.input.style.cursor = '';
-		item.input.removeAttribute('aria-busy');
+	// Ищем по всему документу, а не по запомненному списку: копия шапки наследует блокировку вместе с атрибутами
+	function unlockAll(native) {
+		observer.disconnect();
+		document.querySelectorAll('[data-cw-locked="1"]').forEach(function (input) {
+			input.dataset.cwLocked = 'done';
+			input.readOnly = false;
+			input.placeholder = input.dataset.cwPlaceholder;
+			input.style.cursor = '';
+			input.removeAttribute('aria-busy');
+			if (native && input.form) {
+				input.name = 's';
+				input.form.action = home;
+			}
+		});
 	}
 
 	window.cwSearchLock = {
 		// Вызывает ajax-search.js, когда поля подключены
 		done: function () {
-			observer.disconnect();
-			locked.forEach(unlock);
-			locked = [];
+			unlockAll(false);
 		}
 	};
 
 	// Скрипт поиска не загрузился или упал: отпираем поля, Enter ведёт на обычный поиск по сайту
 	function fallback() {
-		locked.forEach(function (item) {
-			unlock(item);
-			var form = item.input.form;
-			if (form) {
-				item.input.name = 's';
-				form.action = home;
-			}
-		});
-		locked = [];
-		observer.disconnect();
+		unlockAll(true);
 	}
 
 	observer.observe(document.documentElement, { childList: true, subtree: true });

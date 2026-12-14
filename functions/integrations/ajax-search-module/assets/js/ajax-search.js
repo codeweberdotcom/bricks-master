@@ -34,6 +34,31 @@ document.addEventListener("DOMContentLoaded", function () {
   initAll();
   document.addEventListener("cw:pjax:complete", initAll);
 
+  // Копии полей (прилипающая шапка клонирует меню без обработчиков) подключаем при первом фокусе
+  document.addEventListener("focusin", function (e) {
+    const input = e.target;
+    if (
+      input.matches &&
+      input.matches(
+        '.search-form input[type="text"], .search-form input.search-form'
+      ) &&
+      !initialized.has(input)
+    ) {
+      initialized.add(input);
+      initializeSearchForm(input, formCounter++);
+    }
+  });
+
+  // Dropdown с поиском: после клика по иконке курсор сразу в поле
+  document.addEventListener("shown.bs.dropdown", function (e) {
+    const dropdown = e.target.closest(".dropdown") || e.target.parentElement;
+    const input =
+      dropdown && dropdown.querySelector(".dropdown-menu .search-form input");
+    if (input) {
+      input.focus();
+    }
+  });
+
   // Один обработчик на все формы: закрывает результаты при клике вне области
   document.addEventListener("click", function (e) {
     forms.forEach(({ input, resultsId, loaderId }) => {
