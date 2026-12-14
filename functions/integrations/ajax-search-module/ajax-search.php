@@ -180,6 +180,7 @@ function handle_ajax_search_load_all()
    $term = isset($_POST['term']) ? sanitize_text_field($_POST['term']) : '';
    $include_taxonomies = isset($_POST['include_taxonomies']) ? filter_var($_POST['include_taxonomies'], FILTER_VALIDATE_BOOLEAN) : false;
    $search_taxonomies = sanitize_text_field(wp_unslash($_POST['search_taxonomies'] ?? ''));
+   $show_taxonomy_post_type = filter_var($_POST['show_taxonomy_post_type'] ?? false, FILTER_VALIDATE_BOOLEAN);
    $show_excerpt = isset($_POST['show_excerpt']) ? filter_var($_POST['show_excerpt'], FILTER_VALIDATE_BOOLEAN) : true;
 
    // Загружаем все результаты (posts_per_page = -1)
@@ -191,6 +192,7 @@ function handle_ajax_search_load_all()
       'term' => $term,
       'include_taxonomies' => $include_taxonomies,
       'search_taxonomies' => $search_taxonomies,
+      'show_taxonomy_post_type' => $show_taxonomy_post_type,
       'search_content' => $search_content,
       'show_excerpt' => $show_excerpt
    ));
@@ -233,6 +235,7 @@ function handle_ajax_search()
    $term = isset($_POST['term']) ? sanitize_text_field($_POST['term']) : '';
    $include_taxonomies = isset($_POST['include_taxonomies']) ? filter_var($_POST['include_taxonomies'], FILTER_VALIDATE_BOOLEAN) : false;
    $search_taxonomies = sanitize_text_field(wp_unslash($_POST['search_taxonomies'] ?? ''));
+   $show_taxonomy_post_type = filter_var($_POST['show_taxonomy_post_type'] ?? false, FILTER_VALIDATE_BOOLEAN);
    $show_excerpt = isset($_POST['show_excerpt']) ? filter_var($_POST['show_excerpt'], FILTER_VALIDATE_BOOLEAN) : true;
 
    $results = perform_enhanced_search(array(
@@ -243,6 +246,7 @@ function handle_ajax_search()
       'term' => $term,
       'include_taxonomies' => $include_taxonomies,
       'search_taxonomies' => $search_taxonomies,
+      'show_taxonomy_post_type' => $show_taxonomy_post_type,
       'search_content' => $search_content,
       'show_excerpt' => $show_excerpt
    ));
@@ -382,6 +386,7 @@ function perform_enhanced_search($atts)
       'term' => '',
       'include_taxonomies' => false,
       'search_taxonomies' => '',
+      'show_taxonomy_post_type' => false,
       'search_content' => false,
       'show_excerpt' => true
    ));
@@ -390,6 +395,7 @@ function perform_enhanced_search($atts)
    $atts['search_content'] = filter_var($atts['search_content'], FILTER_VALIDATE_BOOLEAN);
    $atts['show_excerpt'] = filter_var($atts['show_excerpt'], FILTER_VALIDATE_BOOLEAN);
    $atts['include_taxonomies'] = filter_var($atts['include_taxonomies'], FILTER_VALIDATE_BOOLEAN);
+   $atts['show_taxonomy_post_type'] = filter_var($atts['show_taxonomy_post_type'], FILTER_VALIDATE_BOOLEAN);
 
    if (empty($atts['keyword'])) {
       return array('all_results' => []);
@@ -589,12 +595,16 @@ function perform_enhanced_search($atts)
 
    $grouped_taxonomies = [];
    if (!empty($taxonomy_results)) {
-      // Тип записи в заголовке нужен, чтобы одноимённые таксономии не сливались в одну группу
+      // Тип записи в заголовке включается настройкой; без него одноимённые таксономии попадают в одну группу
       $taxonomy_post_types = wp_list_pluck(codeweber_search_get_taxonomies(), 'postTypes', 'value');
 
       foreach ($taxonomy_results as $term) {
          $taxonomy_obj = get_taxonomy($term->taxonomy);
-         $taxonomy_label = sprintf('%s (%s)', $taxonomy_obj->labels->name, implode(', ', $taxonomy_post_types[$term->taxonomy]));
+         $taxonomy_label = $taxonomy_obj->labels->name;
+
+         if ($atts['show_taxonomy_post_type']) {
+            $taxonomy_label = sprintf('%s (%s)', $taxonomy_label, implode(', ', $taxonomy_post_types[$term->taxonomy]));
+         }
 
          if (!isset($grouped_taxonomies[$taxonomy_label])) {
             $grouped_taxonomies[$taxonomy_label] = array(
@@ -768,6 +778,7 @@ function ajax_search_form_shortcode($atts)
       'term' => '',
       'include_taxonomies' => 'false',
       'search_taxonomies' => '',
+      'show_taxonomy_post_type' => 'false',
       'show_excerpt' => 'true',
       'class' => '',
       'id' => '' // Новый параметр для ID формы
@@ -795,6 +806,7 @@ function ajax_search_form_shortcode($atts)
             data-term="<?php echo esc_attr($atts['term']); ?>"
             data-include-taxonomies="<?php echo esc_attr($atts['include_taxonomies']); ?>"
             data-search-taxonomies="<?php echo esc_attr($atts['search_taxonomies']); ?>"
+            data-show-taxonomy-post-type="<?php echo esc_attr($atts['show_taxonomy_post_type']); ?>"
             data-show-excerpt="<?php echo esc_attr($atts['show_excerpt']); ?>">
       </form>
    </div>
