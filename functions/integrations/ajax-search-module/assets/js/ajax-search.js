@@ -338,13 +338,6 @@ document.addEventListener("DOMContentLoaded", function () {
                         </div>`;
           }
 
-          // Для таксономий показываем тип
-          if (item.type === "taxonomy") {
-            itemHtml += `<div class="fs-12 text-muted">
-                            <small>${ajax_search_params.i18n.taxonomy}</small>
-                        </div>`;
-          }
-
           resultItem.innerHTML = itemHtml;
 
           resultItem.addEventListener("mouseenter", () => {

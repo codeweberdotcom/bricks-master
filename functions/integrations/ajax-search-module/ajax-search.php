@@ -147,7 +147,6 @@ function codeweber_enqueue_ajax_search_scripts()
             'few' => _n('result', 'results', 2, 'codeweber'),       // 2-4 результата  
             'many' => _n('result', 'results', 5, 'codeweber')       // 5+ результатов
          ),
-         'taxonomy' => __('Taxonomy', 'codeweber'),
          'no_title' => __('No title', 'codeweber'),
          'title' => __('Title', 'codeweber'),
          'content' => __('Content', 'codeweber'),
