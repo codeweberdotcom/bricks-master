@@ -81,6 +81,7 @@ document.addEventListener("DOMContentLoaded", function () {
       taxonomy: searchInput.dataset.taxonomy || "",
       term: searchInput.dataset.term || "",
       includeTaxonomies: searchInput.dataset.includeTaxonomies || "false",
+      searchTaxonomies: searchInput.dataset.searchTaxonomies || "",
       showExcerpt: searchInput.dataset.showExcerpt || "true",
     };
 
@@ -231,6 +232,7 @@ document.addEventListener("DOMContentLoaded", function () {
     formData.append("taxonomy", searchParams.taxonomy);
     formData.append("term", searchParams.term);
     formData.append("include_taxonomies", searchParams.includeTaxonomies);
+    formData.append("search_taxonomies", searchParams.searchTaxonomies);
     formData.append("show_excerpt", searchParams.showExcerpt);
 
     fetch(ajax_search_params.ajaxurl, {
@@ -423,6 +425,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "include_taxonomies",
       currentSearchParams.includeTaxonomies
     );
+    formData.append("search_taxonomies", currentSearchParams.searchTaxonomies);
     formData.append("show_excerpt", currentSearchParams.showExcerpt);
 
     fetch(ajax_search_params.ajaxurl, {

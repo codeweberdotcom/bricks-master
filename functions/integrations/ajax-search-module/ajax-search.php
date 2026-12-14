@@ -180,6 +180,7 @@ function handle_ajax_search_load_all()
    $taxonomy = isset($_POST['taxonomy']) ? sanitize_text_field($_POST['taxonomy']) : '';
    $term = isset($_POST['term']) ? sanitize_text_field($_POST['term']) : '';
    $include_taxonomies = isset($_POST['include_taxonomies']) ? filter_var($_POST['include_taxonomies'], FILTER_VALIDATE_BOOLEAN) : false;
+   $search_taxonomies = sanitize_text_field(wp_unslash($_POST['search_taxonomies'] ?? ''));
    $show_excerpt = isset($_POST['show_excerpt']) ? filter_var($_POST['show_excerpt'], FILTER_VALIDATE_BOOLEAN) : true;
 
    // Загружаем все результаты (posts_per_page = -1)
@@ -190,6 +191,7 @@ function handle_ajax_search_load_all()
       'taxonomy' => $taxonomy,
       'term' => $term,
       'include_taxonomies' => $include_taxonomies,
+      'search_taxonomies' => $search_taxonomies,
       'search_content' => $search_content,
       'show_excerpt' => $show_excerpt
    ));
@@ -231,6 +233,7 @@ function handle_ajax_search()
    $taxonomy = isset($_POST['taxonomy']) ? sanitize_text_field($_POST['taxonomy']) : '';
    $term = isset($_POST['term']) ? sanitize_text_field($_POST['term']) : '';
    $include_taxonomies = isset($_POST['include_taxonomies']) ? filter_var($_POST['include_taxonomies'], FILTER_VALIDATE_BOOLEAN) : false;
+   $search_taxonomies = sanitize_text_field(wp_unslash($_POST['search_taxonomies'] ?? ''));
    $show_excerpt = isset($_POST['show_excerpt']) ? filter_var($_POST['show_excerpt'], FILTER_VALIDATE_BOOLEAN) : true;
 
    $results = perform_enhanced_search(array(
@@ -240,6 +243,7 @@ function handle_ajax_search()
       'taxonomy' => $taxonomy,
       'term' => $term,
       'include_taxonomies' => $include_taxonomies,
+      'search_taxonomies' => $search_taxonomies,
       'search_content' => $search_content,
       'show_excerpt' => $show_excerpt
    ));
@@ -301,6 +305,74 @@ function clean_text_from_html($text)
    return $clean_text;
 }
 
+/**
+ * Служебные типы записей, которые не ищутся, даже если зарегистрированы как публичные.
+ *
+ * @return array
+ */
+function codeweber_search_excluded_post_types()
+{
+   return array(
+      'header',
+      'footer',
+      'media_license',
+      'page-header',
+      'modal',
+      'html_blocks',
+      'codeweber_form',
+      'notifications',
+      'event_registrations',
+      'cw_image_hotspot'
+   );
+}
+
+/**
+ * Таксономии, доступные поиску, с названиями типов записей, к которым они относятся.
+ * Отсортированы по типу записи. Список используют и поиск, и настройки блоков в редакторе.
+ *
+ * @return array
+ */
+function codeweber_search_get_taxonomies()
+{
+   $post_types = array_values(array_diff(
+      get_post_types(array('public' => true)),
+      codeweber_search_excluded_post_types(),
+      array('attachment')
+   ));
+   $positions = array_flip($post_types);
+   $result = array();
+
+   foreach (get_taxonomies(array('public' => true), 'objects') as $name => $taxonomy) {
+      // Форматы записей и классы доставки служебные, искать по их названиям незачем
+      if (in_array($name, array('post_format', 'product_shipping_class'), true)) {
+         continue;
+      }
+
+      $types = array_values(array_intersect($post_types, (array) $taxonomy->object_type));
+      if (!$types) {
+         continue;
+      }
+
+      $type_labels = array();
+      foreach ($types as $type) {
+         $type_labels[] = get_post_type_object($type)->labels->name;
+      }
+
+      $result[] = array(
+         'value' => $name,
+         'label' => $taxonomy->labels->name,
+         'postTypes' => $type_labels,
+         'position' => $positions[$types[0]]
+      );
+   }
+
+   usort($result, function ($a, $b) {
+      return ($a['position'] <=> $b['position']) ?: strcmp($a['label'], $b['label']);
+   });
+
+   return $result;
+}
+
 function perform_enhanced_search($atts)
 {
    $atts = wp_parse_args($atts, array(
@@ -310,6 +382,7 @@ function perform_enhanced_search($atts)
       'taxonomy' => '',
       'term' => '',
       'include_taxonomies' => false,
+      'search_taxonomies' => '',
       'search_content' => false,
       'show_excerpt' => true
    ));
@@ -323,22 +396,8 @@ function perform_enhanced_search($atts)
       return array('all_results' => []);
    }
 
-   // Служебные типы, которые не ищутся, даже если зарегистрированы как публичные
-   $excluded_post_types = array(
-      'header',
-      'footer',
-      'media_license',
-      'page-header',
-      'modal',
-      'html_blocks',
-      'codeweber_form',
-      'notifications',
-      'event_registrations',
-      'cw_image_hotspot'
-   );
-
    // Тип приходит из браузера, поэтому разрешены только публичные типы записей
-   $allowed_post_types = array_diff(array_values(get_post_types(array('public' => true))), $excluded_post_types);
+   $allowed_post_types = array_diff(array_values(get_post_types(array('public' => true))), codeweber_search_excluded_post_types());
 
    if (empty($atts['post_type'])) {
       $post_types = $allowed_post_types;
@@ -440,7 +499,7 @@ function perform_enhanced_search($atts)
 
    $taxonomy_results = [];
    if ($atts['include_taxonomies']) {
-      $taxonomy_results = search_taxonomy_terms_by_name($atts['keyword'], $atts['taxonomy']);
+      $taxonomy_results = search_taxonomy_terms_by_name($atts['keyword'], $atts['taxonomy'], $atts['search_taxonomies']);
    }
 
    // Функция для безопасной подсветки текста — вынесена за пределы цикла
@@ -614,14 +673,15 @@ function codeweber_search_pick_round_robin($buckets, $limit)
    return $selected;
 }
 
-function search_taxonomy_terms_by_name($keyword, $specific_taxonomy = '')
+function search_taxonomy_terms_by_name($keyword, $specific_taxonomy = '', $selected_taxonomies = '')
 {
-   $taxonomies = [];
+   // Названия таксономий приходят из браузера, поэтому разрешены только те, что есть в списке поиска
+   $taxonomies = wp_list_pluck(codeweber_search_get_taxonomies(), 'value');
 
    if (!empty($specific_taxonomy)) {
-      $taxonomies = array($specific_taxonomy);
-   } else {
-      $taxonomies = get_taxonomies(array('public' => true));
+      $taxonomies = array_intersect($taxonomies, array($specific_taxonomy));
+   } elseif (!empty($selected_taxonomies)) {
+      $taxonomies = array_intersect($taxonomies, array_map('trim', explode(',', $selected_taxonomies)));
    }
 
    $found_terms = [];
@@ -705,6 +765,7 @@ function ajax_search_form_shortcode($atts)
       'taxonomy' => '',
       'term' => '',
       'include_taxonomies' => 'false',
+      'search_taxonomies' => '',
       'show_excerpt' => 'true',
       'class' => '',
       'id' => '' // Новый параметр для ID формы
@@ -731,6 +792,7 @@ function ajax_search_form_shortcode($atts)
             data-taxonomy="<?php echo esc_attr($atts['taxonomy']); ?>"
             data-term="<?php echo esc_attr($atts['term']); ?>"
             data-include-taxonomies="<?php echo esc_attr($atts['include_taxonomies']); ?>"
+            data-search-taxonomies="<?php echo esc_attr($atts['search_taxonomies']); ?>"
             data-show-excerpt="<?php echo esc_attr($atts['show_excerpt']); ?>">
       </form>
    </div>
