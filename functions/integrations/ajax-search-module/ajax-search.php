@@ -590,9 +590,12 @@ function perform_enhanced_search($atts)
 
    $grouped_taxonomies = [];
    if (!empty($taxonomy_results)) {
+      // Тип записи в заголовке нужен, чтобы одноимённые таксономии не сливались в одну группу
+      $taxonomy_post_types = wp_list_pluck(codeweber_search_get_taxonomies(), 'postTypes', 'value');
+
       foreach ($taxonomy_results as $term) {
          $taxonomy_obj = get_taxonomy($term->taxonomy);
-         $taxonomy_label = $taxonomy_obj->labels->name;
+         $taxonomy_label = sprintf('%s (%s)', $taxonomy_obj->labels->name, implode(', ', $taxonomy_post_types[$term->taxonomy]));
 
          if (!isset($grouped_taxonomies[$taxonomy_label])) {
             $grouped_taxonomies[$taxonomy_label] = array(
