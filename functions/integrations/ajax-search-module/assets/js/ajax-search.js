@@ -1,21 +1,45 @@
 // AJAX Search for multiple forms with class .search-form - LOCALIZED VERSION
 document.addEventListener("DOMContentLoaded", function () {
-  const searchInputs = document.querySelectorAll(
-    '.search-form input[type="text"], .search-form input.search-form'
-  );
-
-  if (searchInputs.length === 0) {
-    return;
-  }
-
   // Глобальные переменные для хранения состояния
   let currentSearchData = {};
   let currentSearchParams = {};
   let currentResultsId = "";
 
-  // Инициализируем каждый input поиска
-  searchInputs.forEach((searchInput, index) => {
-    initializeSearchForm(searchInput, index);
+  // Уже инициализированные поля и их контейнеры (PJAX подменяет HTML без перезагрузки)
+  const initialized = new WeakSet();
+  let forms = [];
+  let formCounter = 0;
+
+  // Инициализируем каждый ещё не подключённый input поиска
+  function initAll() {
+    forms = forms.filter((form) => form.input.isConnected);
+    document
+      .querySelectorAll(
+        '.search-form input[type="text"], .search-form input.search-form'
+      )
+      .forEach((searchInput) => {
+        if (initialized.has(searchInput)) {
+          return;
+        }
+        initialized.add(searchInput);
+        initializeSearchForm(searchInput, formCounter++);
+      });
+  }
+
+  initAll();
+  document.addEventListener("cw:pjax:complete", initAll);
+
+  // Один обработчик на все формы: закрывает результаты при клике вне области
+  document.addEventListener("click", function (e) {
+    forms.forEach(({ input, resultsId, loaderId }) => {
+      if (!input.contains(e.target)) {
+        const resultsContainer = document.getElementById(resultsId);
+        if (resultsContainer && !resultsContainer.contains(e.target)) {
+          clearResults(resultsId);
+          hideLoader(loaderId);
+        }
+      }
+    });
   });
 
   function initializeSearchForm(searchInput, formIndex) {
@@ -66,19 +90,22 @@ document.addEventListener("DOMContentLoaded", function () {
       if (e.key === "Escape") {
         clearResults(resultsId);
         hideLoader(loaderId);
+        return;
       }
-    });
 
-    // Обработчик для закрытия результатов при клике вне области
-    document.addEventListener("click", function globalClickHandler(e) {
-      if (!searchInput.contains(e.target)) {
-        const resultsContainer = document.getElementById(resultsId);
-        if (resultsContainer && !resultsContainer.contains(e.target)) {
-          clearResults(resultsId);
-          hideLoader(loaderId);
+      // Enter: ищем сразу, без отправки формы и перезагрузки страницы
+      if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(timer);
+        const query = searchInput.value.trim();
+        if (query.length >= minChars) {
+          showLoader(loaderId);
+          performSearch(query, searchInput, searchParams, resultsId, loaderId);
         }
       }
     });
+
+    forms.push({ input: searchInput, resultsId, loaderId });
   }
 
   // Создаем контейнер для индикатора загрузки под input
