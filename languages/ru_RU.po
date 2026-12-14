@@ -21684,3 +21684,6 @@ msgstr "Шаблон товара"
 #: functions/woocommerce/product-template.php
 msgid "Page layout of this product. The default template is the standard product page."
 msgstr "Вид страницы этого товара. Шаблон по умолчанию — стандартная страница товара."
+
+msgid "Loading search…"
+msgstr "Загрузка поиска…"

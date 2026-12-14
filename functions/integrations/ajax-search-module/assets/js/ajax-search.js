@@ -24,6 +24,11 @@ document.addEventListener("DOMContentLoaded", function () {
         initialized.add(searchInput);
         initializeSearchForm(searchInput, formCounter++);
       });
+
+    // Поля подключены — снимаем блокировку, поставленную в <head>
+    if (window.cwSearchLock) {
+      window.cwSearchLock.done();
+    }
   }
 
   initAll();

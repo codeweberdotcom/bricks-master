@@ -57,6 +57,71 @@
  * <?php echo do_shortcode('[ajax_search_form placeholder="Поиск..." id="custom-id"]'); ?>
  */
 
+// Блокируем поля поиска, пока не загрузился ajax-search.js, иначе ввод «в пустоту».
+// Скрипт в <head> запирает поле в момент его появления в DOM — для любой разметки (шорткод, блок, offcanvas).
+// Без JavaScript ничего не блокируется.
+add_action('wp_head', 'codeweber_search_lock_script', 1);
+function codeweber_search_lock_script()
+{
+?>
+<script id="cw-search-lock">
+(function () {
+	var selector = '.search-form input[type="text"], .search-form input.search-form';
+	var loading = <?php echo wp_json_encode(__('Loading search…', 'codeweber')); ?>;
+	var home = <?php echo wp_json_encode(home_url('/')); ?>;
+	var locked = [];
+	var observer = new MutationObserver(scan);
+
+	function scan() {
+		document.querySelectorAll(selector).forEach(function (input) {
+			if (input.dataset.cwLocked) return;
+			input.dataset.cwLocked = '1';
+			locked.push({ input: input, placeholder: input.getAttribute('placeholder') || '' });
+			input.readOnly = true;
+			input.placeholder = loading;
+			input.style.cursor = 'progress';
+			input.setAttribute('aria-busy', 'true');
+		});
+	}
+
+	function unlock(item) {
+		item.input.readOnly = false;
+		item.input.placeholder = item.placeholder;
+		item.input.style.cursor = '';
+		item.input.removeAttribute('aria-busy');
+	}
+
+	window.cwSearchLock = {
+		// Вызывает ajax-search.js, когда поля подключены
+		done: function () {
+			observer.disconnect();
+			locked.forEach(unlock);
+			locked = [];
+		}
+	};
+
+	// Скрипт поиска не загрузился или упал: отпираем поля, Enter ведёт на обычный поиск по сайту
+	function fallback() {
+		locked.forEach(function (item) {
+			unlock(item);
+			var form = item.input.form;
+			if (form) {
+				item.input.name = 's';
+				form.action = home;
+			}
+		});
+		locked = [];
+		observer.disconnect();
+	}
+
+	observer.observe(document.documentElement, { childList: true, subtree: true });
+	window.addEventListener('load', function () { setTimeout(fallback, 1000); });
+	setTimeout(fallback, 60000);
+})();
+</script>
+<?php
+}
+
 add_action('wp_enqueue_scripts', 'codeweber_enqueue_ajax_search_scripts');
 function codeweber_enqueue_ajax_search_scripts()
 {
