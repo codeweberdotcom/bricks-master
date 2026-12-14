@@ -326,35 +326,41 @@ function perform_enhanced_search($atts)
       return array('all_results' => []);
    }
 
-   // Типы записей, которые нужно исключить из поиска
+   // Служебные типы, которые не ищутся, даже если зарегистрированы как публичные
    $excluded_post_types = array(
       'header',
       'footer',
       'media_license',
       'page-header',
       'modal',
-      'html_blocks'
+      'html_blocks',
+      'codeweber_form',
+      'notifications',
+      'event_registrations',
+      'cw_image_hotspot'
    );
 
-   if (empty($atts['post_type'])) {
-      // Получаем все публичные типы записей и исключаем ненужные
-      $all_post_types = get_post_types(array('public' => true));
-      $post_types = array_diff($all_post_types, $excluded_post_types);
-   } else {
-      // Если указаны конкретные типы, фильтруем их
-      $requested_types = array_map('trim', explode(',', $atts['post_type']));
-      $post_types = array_diff($requested_types, $excluded_post_types);
+   // Тип приходит из браузера, поэтому разрешены только публичные типы записей
+   $allowed_post_types = array_diff(array_values(get_post_types(array('public' => true))), $excluded_post_types);
 
-      // Если после фильтрации не осталось типов, возвращаем пустой результат
-      if (empty($post_types)) {
-         return array('all_results' => []);
-      }
+   if (empty($atts['post_type'])) {
+      $post_types = $allowed_post_types;
+   } else {
+      $requested_types = array_map('trim', explode(',', $atts['post_type']));
+      $post_types = array_intersect($requested_types, $allowed_post_types);
+   }
+
+   // Если после фильтрации не осталось типов, возвращаем пустой результат
+   if (empty($post_types)) {
+      return array('all_results' => []);
    }
 
    $args = array(
       'post_type' => $post_types,
       'posts_per_page' => $atts['posts_per_page'],
-      'post_status' => 'publish'
+      'post_status' => 'publish',
+      // Записи под паролем не показываем: в отрывках был бы виден их текст
+      'has_password' => false
    );
 
    if (!empty($atts['taxonomy'])) {
@@ -371,6 +377,16 @@ function perform_enhanced_search($atts)
       }
 
       $args['tax_query'] = array($tax_query);
+   }
+
+   // WooCommerce: товары, скрытые из поиска (Видимость в каталоге: «только в каталоге» или «скрыт»)
+   if (taxonomy_exists('product_visibility')) {
+      $args['tax_query'][] = array(
+         'taxonomy' => 'product_visibility',
+         'field' => 'name',
+         'terms' => array('exclude-from-search'),
+         'operator' => 'NOT IN'
+      );
    }
 
    $filter_callback = function ($where) use ($atts) {
@@ -501,10 +517,11 @@ function perform_enhanced_search($atts)
          'post_type' => $post_type,
          'posts_per_page' => -1,
          'fields' => 'ids',
-         'post_status' => 'publish'
+         'post_status' => 'publish',
+         'has_password' => false
       );
 
-      if (!empty($atts['taxonomy'])) {
+      if (!empty($args['tax_query'])) {
          $total_for_type_args['tax_query'] = $args['tax_query'];
       }
 
