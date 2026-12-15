@@ -1617,7 +1617,7 @@ msgstr "Вложение"
 
 #: functions/woocommerce/filters.php:1619
 msgid "Attribute:"
-msgstr ""
+msgstr "Атрибут:"
 
 #: functions/sidebars.php:859 functions/cpt/cpt-testimonials.php:541
 #: functions/integrations/newsletter-subscription/admin/newsletter-admin.php:1096
@@ -2095,7 +2095,7 @@ msgstr "Фирменный"
 
 #: functions/woocommerce/filters.php:1341
 msgid "Brands"
-msgstr ""
+msgstr "Бренды"
 
 #: redux-framework/sample/sections/codeweber/page-header.php:270
 msgid "Breadcrumb Background Color"
@@ -2148,7 +2148,7 @@ msgstr "Выбрать"
 
 #: templates/woocommerce/offcanvas-cart-items.php:25
 msgid "Browse catalog"
-msgstr ""
+msgstr "Перейти в каталог"
 
 #: functions/cpt/cpt-notifications.php:371
 msgid "browser / OS"
@@ -2598,7 +2598,7 @@ msgstr "Посмотрите на это: %s"
 
 #: functions/woocommerce/filters.php:1635
 msgid "Checkboxes"
-msgstr ""
+msgstr "Флажки"
 
 #: redux-framework/sample/sections/codeweber/smtp.php:231
 msgid "Checking..."
@@ -2611,7 +2611,7 @@ msgstr ""
 #: templates/woocommerce/offcanvas-cart-items.php:116
 #: redux-framework/sample/sections/codeweber/api.php:42
 msgid "Checkout"
-msgstr ""
+msgstr "Оформить заказ"
 
 #: redux-framework/sample/sections/codeweber/woocommerce.php:723
 #, fuzzy
@@ -3583,7 +3583,7 @@ msgstr "Корреспондентский счёт"
 #: functions/woocommerce/cart-offcanvas.php:132
 #: functions/woocommerce/cart-offcanvas.php:262
 msgid "Could not add the product to the cart."
-msgstr ""
+msgstr "Не удалось добавить товар в корзину."
 
 #: redux-framework/sample/sections/codeweber/smtp.php:305
 msgid "Could not connect to SMTP server."
@@ -4186,27 +4186,27 @@ msgstr "CW Уведомление (Всплывающее)"
 
 #: functions/woocommerce/filters.php:1823
 msgid "CW: Active filters"
-msgstr ""
+msgstr "CW: Активные фильтры"
 
 #: functions/woocommerce/filters.php:1565
 msgid "CW: Attribute filter"
-msgstr ""
+msgstr "CW: Фильтр по атрибуту"
 
 #: functions/woocommerce/filters.php:1776
 msgid "CW: Availability filter"
-msgstr ""
+msgstr "CW: Фильтр по наличию"
 
 #: functions/woocommerce/filters.php:1667
 msgid "CW: Category filter"
-msgstr ""
+msgstr "CW: Фильтр по категориям"
 
 #: functions/woocommerce/filters.php:1519
 msgid "CW: Price filter"
-msgstr ""
+msgstr "CW: Фильтр по цене"
 
 #: functions/woocommerce/filters.php:1729
 msgid "CW: Rating filter"
-msgstr ""
+msgstr "CW: Фильтр по рейтингу"
 
 #: redux-framework/sample/sections/codeweber/notifications.php:130
 msgid "DaData (standardization errors)"
@@ -5019,7 +5019,7 @@ msgstr ""
 
 #: functions/woocommerce/filters.php:1632
 msgid "Display:"
-msgstr ""
+msgstr "Отображение:"
 
 #: functions/cpt/cpt-faq.php:637
 msgid "Displays 10 FAQ items from \"general\" OR \"technical\" categories"
@@ -6916,15 +6916,15 @@ msgstr "Фильтровать Тарифные планы"
 
 #: functions/woocommerce/filters.php:1730
 msgid "Filter products by star rating."
-msgstr ""
+msgstr "Фильтр товаров по рейтингу."
 
 #: functions/woocommerce/filters.php:1777
 msgid "Filter products by stock status."
-msgstr ""
+msgstr "Фильтр товаров по наличию."
 
 #: functions/woocommerce/filters.php:1566
 msgid "Filter products by WooCommerce attribute (color, size, etc.)."
-msgstr ""
+msgstr "Фильтр товаров по атрибуту WooCommerce (цвет, размер и т. д.)."
 
 #: redux-framework/sample/sections/codeweber/yandex-maps-settings.php:291
 msgid "Filter Settings"
@@ -7795,7 +7795,7 @@ msgstr "Перейти"
 
 #: templates/woocommerce/offcanvas-cart-items.php:121
 msgid "Go to cart"
-msgstr ""
+msgstr "Перейти в корзину"
 
 #: functions/woocommerce/compare/class-cw-compare-ui.php:197
 #: functions/woocommerce/compare/class-cw-compare-ui.php:211
@@ -9015,7 +9015,7 @@ msgstr "Недопустимый тип записи."
 
 #: functions/woocommerce/cart-offcanvas.php:122
 msgid "Invalid product."
-msgstr ""
+msgstr "Некорректный товар."
 
 #: functions/woocommerce/compare/class-cw-compare.php:59
 #: functions/woocommerce/wishlist/class-cw-wishlist.php:98
@@ -9641,7 +9641,7 @@ msgstr ""
 
 #: functions/woocommerce/filters.php:1636
 msgid "Link list"
-msgstr ""
+msgstr "Список ссылок"
 
 #: redux-framework/sample/sections/codeweber/api.php:85
 msgid "Link to SMS RU Documentation"
@@ -9695,7 +9695,7 @@ msgstr "Перечень обрабатываемых персональных �
 
 #: functions/woocommerce/filters.php:1668
 msgid "List of product categories for filtering."
-msgstr ""
+msgstr "Список категорий товаров для фильтрации."
 
 #: woocommerce/archive-product.php:199 woocommerce/archive-product.php:371
 #: templates/archives/events/events_1.php:41
@@ -10153,7 +10153,7 @@ msgstr "Максимальное количество допустимых по�
 
 #: templates/woocommerce/filters/filter-price.php:60
 msgid "Maximum price"
-msgstr ""
+msgstr "Максимальная цена"
 
 #: redux-framework/sample/sections/codeweber/yandex-maps-settings.php:363
 msgid "Maximum width of balloon in pixels"
@@ -10324,7 +10324,7 @@ msgstr "Минимальная длина составляет %d символо
 
 #: templates/woocommerce/filters/filter-price.php:51
 msgid "Minimum price"
-msgstr ""
+msgstr "Минимальная цена"
 
 #: redux-framework/sample/sections/codeweber/cpt-type.php:471
 #, fuzzy
@@ -10798,7 +10798,7 @@ msgstr "Новые заказы WooCommerce"
 #: templates/woocommerce/cards/_common.php:122
 #: redux-framework/sample/sections/codeweber/woocommerce.php:375
 msgid "New!"
-msgstr ""
+msgstr "Новинка!"
 
 #: functions/integrations/codeweber-forms/codeweber-forms-mailer.php:431
 #: functions/integrations/codeweber-forms/admin/class-codeweber-forms-list-table.php:878
@@ -11876,7 +11876,7 @@ msgstr "на"
 
 #: functions/woocommerce/filters.php:219 functions/woocommerce/filters.php:994
 msgid "On backorder"
-msgstr ""
+msgstr "Под заказ"
 
 #: templates/header/header-center-logo.php:355
 #: templates/header/header-classic.php:387
@@ -12174,7 +12174,7 @@ msgstr "из 5"
 
 #: functions/woocommerce/filters.php:218 functions/woocommerce/filters.php:993
 msgid "Out of stock"
-msgstr ""
+msgstr "Нет в наличии"
 
 #: redux-framework/sample/sections/codeweber/proxy.php:29
 #, fuzzy
@@ -13273,7 +13273,7 @@ msgstr "Стоимость"
 
 #: templates/woocommerce/filters/filter-price.php:70
 msgid "Price from"
-msgstr ""
+msgstr "Цена от"
 
 #: functions/cpt/services-meta-fields.php:127
 msgid "Price label, e.g. \"от 50 000 ₽\" or \"по запросу\"."
@@ -13375,17 +13375,17 @@ msgstr "Тарифные планы Навигация"
 
 #: functions/woocommerce/filters.php:1520
 msgid "Price slider for WooCommerce catalog pages."
-msgstr ""
+msgstr "Ползунок цены для страниц каталога WooCommerce."
 
 #: templates/woocommerce/filters/filter-price.php:78
 msgid "Price to"
-msgstr ""
+msgstr "Цена до"
 
 #. 1: min price, 2: max price
 #: functions/woocommerce/filters.php:170
 #, php-format
 msgid "Price: %1$s — %2$s"
-msgstr ""
+msgstr "Цена: %1$s — %2$s"
 
 #: redux-framework/sample/sections/codeweber/woocommerce.php:227
 #, fuzzy
@@ -13433,7 +13433,7 @@ msgstr "Политика в отношении обработки персона
 
 #: woocommerce/cart/proceed-to-checkout-button.php:16
 msgid "Proceed to checkout"
-msgstr ""
+msgstr "Перейти к оформлению"
 
 #: redux-framework/sample/sections/codeweber/media.php:121
 msgid "Processed"
@@ -13786,7 +13786,7 @@ msgstr "Класс QRencode недоступен."
 
 #: templates/woocommerce/offcanvas-cart-items.php:84
 msgid "Qty:"
-msgstr ""
+msgstr "Кол-во:"
 
 #: functions/integrations/ajax-search-module/class-search-statistics-list-table.php:40
 msgid "Query"
@@ -14317,11 +14317,11 @@ msgstr "Удалить файл"
 
 #: templates/woocommerce/filters/filter-active.php:26
 msgid "Remove filter"
-msgstr ""
+msgstr "Убрать фильтр"
 
 #: templates/woocommerce/offcanvas-cart-items.php:93
 msgid "Remove from cart"
-msgstr ""
+msgstr "Удалить из корзины"
 
 #: woocommerce/content-compare-bar.php:57
 #: woocommerce/content-compare-table.php:51
@@ -14452,11 +14452,11 @@ msgstr "Сброс"
 
 #: templates/woocommerce/filters/filter-active.php:36
 msgid "Reset all"
-msgstr ""
+msgstr "Сбросить все"
 
 #: functions/woocommerce/filters.php:1200
 msgid "Reset all filters"
-msgstr ""
+msgstr "Сбросить все фильтры"
 
 #: functions/cpt/cpt-documents.php:291 functions/cpt/cpt-documents.php:837
 msgid "Resize columns"
@@ -14799,7 +14799,7 @@ msgstr "Цвет текста скидки"
 #: templates/woocommerce/cards/_common.php:116
 #: redux-framework/sample/sections/codeweber/woocommerce.php:333
 msgid "Sale!"
-msgstr ""
+msgstr "Акция!"
 
 #: functions/woocommerce/states-ru.php:72
 msgid "Samara Oblast"
@@ -15734,7 +15734,7 @@ msgstr "Выбрать..."
 #: functions/woocommerce/filters.php:1833
 #: functions/woocommerce/filters.php:1847
 msgid "Selected"
-msgstr ""
+msgstr "Выбрано"
 
 #: redux-framework/sample/sections/codeweber/map_geo.php:186
 msgid "Selected point address"
@@ -16460,7 +16460,7 @@ msgstr "Показать тип иконки вместо кнопки на мо
 
 #: functions/woocommerce/filters.php:1254
 msgid "Show less"
-msgstr ""
+msgstr "Показать меньше"
 
 #: functions/admin/projects-settings.php:207
 #, fuzzy
@@ -16483,7 +16483,7 @@ msgstr "Показать еще"
 
 #: functions/woocommerce/filters.php:1253
 msgid "Show more"
-msgstr ""
+msgstr "Показать больше"
 
 #: functions/admin/faq-settings.php:162
 #, fuzzy
@@ -16520,7 +16520,7 @@ msgstr "Показывать метку категории товара на к�
 #: functions/woocommerce/filters.php:1644
 #: functions/woocommerce/filters.php:1709
 msgid "Show product count"
-msgstr ""
+msgstr "Показывать количество товаров"
 
 #: redux-framework/sample/sections/codeweber/woocommerce.php:541
 #, fuzzy
@@ -16737,7 +16737,7 @@ msgstr "Отображается, когда товар продается (WooC
 
 #: functions/woocommerce/filters.php:1824
 msgid "Shows applied filters with a reset button."
-msgstr ""
+msgstr "Показывает применённые фильтры с кнопкой сброса."
 
 #: redux-framework/sample/metaboxes.php:595
 #: redux-framework/sample/sections/codeweber/page-header.php:63
@@ -18807,7 +18807,7 @@ msgstr "Цвет текста заголовка"
 #: functions/woocommerce/filters.php:1803
 #: functions/woocommerce/filters.php:1850
 msgid "Title:"
-msgstr ""
+msgstr "Заголовок:"
 
 #: functions/integrations/yandex-maps/class-codeweber-yandex-maps.php:471
 msgid "To"
@@ -18922,7 +18922,7 @@ msgstr "Всего поисков"
 
 #: templates/woocommerce/offcanvas-cart-items.php:107
 msgid "Total:"
-msgstr ""
+msgstr "Итого:"
 
 #: redux-framework/sample/sections/codeweber/yandex-maps-settings.php:419
 msgid "Touch Optimized"
@@ -21046,7 +21046,7 @@ msgstr ""
 
 #: templates/woocommerce/offcanvas-cart-items.php:22
 msgid "Your cart is empty"
-msgstr ""
+msgstr "Ваша корзина пуста"
 
 #: functions/integrations/newsletter-subscription/admin/newsletter-settings.php:398
 msgid "Your code for subscription error"
@@ -21091,7 +21091,7 @@ msgstr "Ваше имя *"
 #: woocommerce/cart/cart-totals.php:17
 #: woocommerce/checkout/form-checkout.php:43
 msgid "Your order"
-msgstr ""
+msgstr "Ваш заказ"
 
 #: functions/integrations/codeweber-forms/codeweber-forms-default-forms.php:106
 msgid "Your Position"
@@ -21266,7 +21266,7 @@ msgstr "— Выбрать —"
 
 #: functions/woocommerce/filters.php:1622
 msgid "— select —"
-msgstr ""
+msgstr "— выберите —"
 
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-admin.php:536
 msgid "← Back to Submissions"

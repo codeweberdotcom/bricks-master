@@ -69,6 +69,15 @@ $cart_items = WC()->cart ? WC()->cart->get_cart() : [];
 								<?php endif; ?>
 							</h3>
 
+							<?php
+							// Selected options (variation attributes, Extra Product Options). Flat output gives
+							// "Label: value" lines; labels that already end with a colon would show it twice.
+							$item_data = trim( wc_get_formatted_cart_item_data( $cart_item, true ) );
+							if ( '' !== $item_data ) :
+								?>
+								<p class="cw-cart-item-data text-muted fs-sm lh-xs mb-1"><?php echo wp_kses_post( nl2br( str_replace( ':: ', ': ', $item_data ) ) ); ?></p>
+							<?php endif; ?>
+
 							<p class="price fs-sm mb-1">
 								<?php
 								echo apply_filters( // phpcs:ignore WordPress.Security.EscapeOutput
