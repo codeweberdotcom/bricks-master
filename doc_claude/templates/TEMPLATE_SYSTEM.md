@@ -399,6 +399,10 @@ Total: **9 header variants**
 'container_class' => 'navbar-vertical menu-collapse-nav d-' . $cw_bp . '-none ' . $theme,
 ```
 
+**Блок Navbar плагина** (шапка из CPT `header`, global-header-type = '2') читает ту же настройку: атрибут `mobileBreakpoint` по умолчанию пустой — «Как в настройках темы» (`codeweber_header_breakpoint()`), в блоке можно выбрать `lg` / `xl` / `xxl` явно. Его шаблоны (`src/blocks/navbar/templates/`) устроены так же, через `$cw_bp`.
+
+**Отступ заголовка страницы** под прозрачным extended-хедером (`codeweber_extended_header_offset_class()`) даётся классом `pt-{bp}-N` от того же брейкпоинта. Берётся настройка темы: если в блоке Navbar брейкпоинт переопределён другим значением, отступ этого не учтёт.
+
 Правило для новых и изменяемых шаблонов шапки: **не писать `-lg` в классах, которые зависят от того, развёрнуто меню или свёрнуто** (`navbar-expand-*`, `d-*-none/flex/block`, `ms/me/mx/px-*`, `order-*`, `flex-*`, `justify-content-*`, `col-*` и `gx-*` внутри меню). Классы размеров вроде `dropdown-lg` к брейкпоинту не относятся. С `lg` разметка всех шаблонов совпадает с прежней.
 
 **SCSS.** Свёрнутое/развёрнутое меню собирается циклом по всем брейкпоинтам (`_dropdown.scss`, `.navbar-expand { @each ... }`). Правила, завязанные на конкретный брейкпоинт шапки, пишутся циклом по `(lg, xl, xxl)` с `media-breakpoint-up/down` — так сделаны цвета светлого offcanvas и шапка fancy (`_nav.scss`), мегаменю (`_dropdown.scss`). Компактные отступы пунктов на 992–1199 (`_nav.scss`) исключают шапки xl/xxl через `:where(:not(...))`, не меняя специфичность.

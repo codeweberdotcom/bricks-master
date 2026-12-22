@@ -233,7 +233,6 @@ Redux::set_section(
 					'xxl' => esc_html__('1400px (xxl)', 'codeweber'),
 				),
 				'default'  => 'lg',
-				'required' => array('global-header-type', '=', '1'),
 			),
 
 			array(

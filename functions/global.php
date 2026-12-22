@@ -325,15 +325,16 @@ if (!function_exists('codeweber_is_header_extended')) {
 }
 
 /**
- * Класс pt-lg-* для заголовка страницы под прозрачным extended-хедером.
+ * Класс pt-{bp}-* для заголовка страницы под прозрачным extended-хедером.
  *
  * Отступы заголовка рассчитаны на однострочный прозрачный хедер (~95px), а extended
  * на десктопе выше (~183px). Берём десктопный верхний отступ из классов (pt-md-N,
  * иначе pt-N / py-N), прибавляем разницу высот и выбираем ближайшую ступень шкалы
- * $spacers. Ниже lg меню extended сворачивается в одну строку — там прибавка не нужна.
+ * $spacers. Ниже брейкпоинта меню (codeweber_header_breakpoint(), по умолчанию lg)
+ * extended сворачивается в одну строку — там прибавка не нужна.
  *
  * @param string $classes Классы контейнера заголовка.
- * @return string Класс вида 'pt-lg-22' или пустая строка.
+ * @return string Класс вида 'pt-lg-22' / 'pt-xl-22' или пустая строка.
  */
 if (!function_exists('codeweber_extended_header_offset_class')) {
 	function codeweber_extended_header_offset_class($classes) {
@@ -358,7 +359,7 @@ if (!function_exists('codeweber_extended_header_offset_class')) {
 				$best = $step;
 			}
 		}
-		return $best > $current ? 'pt-lg-' . $best : '';
+		return $best > $current ? 'pt-' . codeweber_header_breakpoint() . '-' . $best : '';
 	}
 }
 
