@@ -101,6 +101,7 @@ $phone1 = Redux::get_option($opt_name, 'phone_01') . '<br>';
 $phone2 = Redux::get_option($opt_name, 'phone_02') . '<br>';
 $email = Redux::get_option($opt_name, 'e-mail') . '<br>';
 
+$cw_bp = codeweber_header_breakpoint(); // брейкпоинт сворачивания меню (Redux: header-menu-breakpoint)
 $header_navbar_class = [];
 $header_navbar_wrapper_class = [];
 $navbar_collapse_class = [];
@@ -140,7 +141,7 @@ if (isset($config['header-bg-color']) && $config['navbar-transparent'] !== true 
 if ($config['navbar-center-nav'] === true) {
     $navbarotherclass = 'navbar-other w-100 d-flex ms-auto';
 } else {
-    $navbarotherclass = 'navbar-other ms-lg-4';
+    $navbarotherclass = 'navbar-other ms-' . $cw_bp . '-4';
 }
 
 if ($mobile_menu_background === '1') {
@@ -163,7 +164,7 @@ if ($config['navbar-transparent'] === true) {
     <?php if ($topbar_enable === '1') { ?>
         <?php get_template_part('templates/header/header', 'topbar'); ?>
     <?php }; ?>
-    <nav class="navbar navbar-expand-lg fancy <?= implode(" ", $header_navbar_class); ?>">
+    <nav class="navbar navbar-expand-<?= $cw_bp ?> fancy <?= implode(" ", $header_navbar_class); ?>">
         <div class="container">
             <div class="navbar-collapse-wrapper d-flex flex-row flex-nowrap w-100 justify-content-between align-items-center <?= implode(" ", $header_navbar_wrapper_class); ?>">
                 <div class="navbar-brand w-100">
@@ -172,12 +173,12 @@ if ($config['navbar-transparent'] === true) {
                     </a>
                 </div>
                 <div class="navbar-collapse offcanvas offcanvas-nav offcanvas-start <?= implode(" ", $navbar_collapse_class); ?>">
-                    <div class="offcanvas-header d-lg-none">
+                    <div class="offcanvas-header d-<?= $cw_bp ?>-none">
                         <a href="<?= htmlspecialchars($config['homeLink']); ?>"><?= get_custom_logo_type($config['mobileLogo']); ?></a>
                         <button type="button" class="btn-close btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                     </div>
-                    <div class="offcanvas-body ms-lg-auto d-flex flex-column h-100">
-                        <div class="d-none d-lg-flex align-items-center">
+                    <div class="offcanvas-body ms-<?= $cw_bp ?>-auto d-flex flex-column h-100">
+                        <div class="d-none d-<?= $cw_bp ?>-flex align-items-center">
                         <?php
                         wp_nav_menu(
                             array(
@@ -201,7 +202,7 @@ if ($config['navbar-transparent'] === true) {
                                 'theme_location'  => $config['mainMenuName'],
                                 'depth'           => 4,
                                 'container'       => 'nav',
-                                'container_class' => 'navbar-vertical menu-collapse-nav d-lg-none ' . $_collapse_theme,
+                                'container_class' => 'navbar-vertical menu-collapse-nav d-' . $cw_bp . '-none ' . $_collapse_theme,
                                 'container_id'    => $_collapse_nav_id,
                                 'menu_class'      => 'navbar-nav',
                                 'walker'          => new CodeWeber_Menu_Collapse_Walker(),
@@ -212,11 +213,11 @@ if ($config['navbar-transparent'] === true) {
                         ?>
 
                         <?php if (is_active_sidebar('mobile-menu-footer')) { ?>
-                            <div class="d-lg-none mt-auto pt-6 pb-6 order-4">
+                            <div class="d-<?= $cw_bp ?>-none mt-auto pt-6 pb-6 order-4">
                                 <?php dynamic_sidebar('mobile-menu-footer'); ?>
                             </div>
                         <?php } else {; ?>
-                            <div class="d-lg-none mt-auto pt-6 pb-6 order-4">
+                            <div class="d-<?= $cw_bp ?>-none mt-auto pt-6 pb-6 order-4">
                                 <a href="mailto:<?php $email; ?>"><?php $email; ?></a>
                                 <a href="tel:<?php codeweber_clean_number($phone1); ?>"><?= $phone1; ?></a>
                                 <a href="tel:<?php codeweber_clean_number($phone2); ?>"><?= $phone2; ?></a>
@@ -238,7 +239,7 @@ if ($config['navbar-transparent'] === true) {
                         <?php if ($config['navbar-center-nav'] === true) { ?>
                             <ul class="navbar-nav flex-row align-items-center ms-auto">
                                 <li class="nav-item"><?= codeweber_social_links('justify-content-end text-end', $config['social-type-mobile-menu'], $config['social-button-size-mobile-menu'], 'primary', 'solid', $config['social-button-style-mobile-menu']); ?></li>
-                                <li class="nav-item d-lg-none">
+                                <li class="nav-item d-<?= $cw_bp ?>-none">
                                     <button class="hamburger offcanvas-nav-btn"><span></span></button>
                                 </li>
                             </ul>
@@ -250,7 +251,7 @@ if ($config['navbar-transparent'] === true) {
                                 <?php } ?>
                                 <?= $config['languageSelector']; ?>
                                 <?= $config['buttonCTA']; ?>
-                                <li class="nav-item d-lg-none">
+                                <li class="nav-item d-<?= $cw_bp ?>-none">
                                     <button class="hamburger offcanvas-nav-btn"><span></span></button>
                                 </li>
                             </ul>

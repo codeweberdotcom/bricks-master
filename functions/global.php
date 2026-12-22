@@ -363,6 +363,23 @@ if (!function_exists('codeweber_extended_header_offset_class')) {
 }
 
 /**
+ * Брейкпоинт, с которого основное меню шапки разворачивается в горизонтальное.
+ *
+ * Ниже него меню свёрнуто в гамбургер (offcanvas). Значение — инфикс Bootstrap:
+ * шаблоны templates/header/ собирают из него navbar-expand-{bp}, d-{bp}-none и т.п.
+ * Настройка Redux «Шапка → Мобильное меню» (header-menu-breakpoint), по умолчанию lg.
+ * Пустое или неизвестное значение (опция ещё не сохранена) — тоже lg.
+ *
+ * @return string 'lg' | 'xl' | 'xxl'
+ */
+if (!function_exists('codeweber_header_breakpoint')) {
+	function codeweber_header_breakpoint() {
+		$breakpoint = (string) Codeweber_Options::get('header-menu-breakpoint', 'lg');
+		return in_array($breakpoint, array('lg', 'xl', 'xxl'), true) ? $breakpoint : 'lg';
+	}
+}
+
+/**
  * Кастомная пагинация для постов WordPress
  *
  * Создает красивую пагинацию в стиле Bootstrap с иконками и гибкими настройками

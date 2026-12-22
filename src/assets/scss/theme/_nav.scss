@@ -20,8 +20,11 @@
 .navbar-other .nav-link {
   cursor: pointer;
 }
+// Компактные пункты горизонтального меню на узком десктопе (992–1199).
+// Шапки с брейкпоинтом xl/xxl (Redux: header-menu-breakpoint) на этих ширинах
+// показывают мобильное меню — им компактность не нужна. :where — без роста специфичности.
 @media (min-width: 992px) and (max-width: 1199.98px) {
-  .navbar .navbar-collapse .nav-link {
+  .navbar:where(:not(.navbar-expand-xl, .navbar-expand-xxl)) .navbar-collapse .nav-link {
     padding-right: 0.6rem;
     padding-left: 0.6rem;
   }
@@ -662,18 +665,21 @@
 //----------------------------------------------------------//
 //  RESPONSIVE NAVBAR COLORS (OFFCANVAS LIGHT)
 //----------------------------------------------------------//
-@media (max-width: 991.98px) {
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .nav-link,
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .nav-link:focus,
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .nav-link:hover,
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .show > .nav-link,
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .dropdown-menu .dropdown-item {
-    color: #343f52 !important;
-  }
-  /* активный пункт в мобильном меню — primary */
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .nav-link.active,
-  .navbar-expand-lg .navbar-collapse.offcanvas-light .list-unstyled li.current-menu-item > a {
-    color: var(--#{$prefix}primary) !important;
+// Для каждого брейкпоинта шапки (Redux: header-menu-breakpoint): ниже него — мобильное меню.
+@each $navbar-breakpoint in (lg, xl, xxl) {
+  @include media-breakpoint-down($navbar-breakpoint) {
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .nav-link,
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .nav-link:focus,
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .nav-link:hover,
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .show > .nav-link,
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .dropdown-menu .dropdown-item {
+      color: #343f52 !important;
+    }
+    /* активный пункт в мобильном меню — primary */
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .nav-link.active,
+    .navbar-expand-#{$navbar-breakpoint} .navbar-collapse.offcanvas-light .list-unstyled li.current-menu-item > a {
+      color: var(--#{$prefix}primary) !important;
+    }
   }
 }
 
@@ -687,9 +693,11 @@
 //----------------------------------------------------------//
 //  NAV FANCY
 //----------------------------------------------------------//
-@media (min-width: 992px) {
-  .navbar-expand-lg.fancy:not(.fixed) .navbar-collapse .nav-link {
-    padding: $nav-link-padding-y-lg $nav-link-padding-x-lg;
+@each $navbar-breakpoint in (lg, xl, xxl) {
+  @include media-breakpoint-up($navbar-breakpoint) {
+    .navbar-expand-#{$navbar-breakpoint}.fancy:not(.fixed) .navbar-collapse .nav-link {
+      padding: $nav-link-padding-y-lg $nav-link-padding-x-lg;
+    }
   }
 }
 
@@ -699,9 +707,11 @@
   padding-left: var(--#{$prefix}navbar-nav-link-padding-x, .5rem);
 }
 
-@media (min-width: 992px) {
-  .navbar-expand-lg.fancy:not(.fixed) .navbar-collapse-wrapper {
-      padding: 0 1.5rem 0 1.5rem;
-      margin-top: $navbar-expand-lg-margin-top;
+@each $navbar-breakpoint in (lg, xl, xxl) {
+  @include media-breakpoint-up($navbar-breakpoint) {
+    .navbar-expand-#{$navbar-breakpoint}.fancy:not(.fixed) .navbar-collapse-wrapper {
+        padding: 0 1.5rem 0 1.5rem;
+        margin-top: $navbar-expand-lg-margin-top;
+    }
   }
 }

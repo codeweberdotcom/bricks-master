@@ -107,6 +107,12 @@ All settings organized by section:
 ### Mobile Menu
 
 ```php
+'header-menu-breakpoint' => 'lg' | 'xl' | 'xxl'
+// Ширина, ниже которой основное меню сворачивается в гамбургер (lg = 992px, xl = 1200px, xxl = 1400px).
+// Default: 'lg'. Только для шапок из templates/header/ (global-header-type = '1').
+// Читать через codeweber_header_breakpoint() — пустое/неизвестное значение даёт 'lg'.
+// Подробнее: doc_claude/templates/TEMPLATE_SYSTEM.md → «Mobile Menu Breakpoint».
+
 'social-icon-type-mobile-menu' => '1' | '2' | '3'
 // Icon style in mobile menu: filled | outlined | etc.
 

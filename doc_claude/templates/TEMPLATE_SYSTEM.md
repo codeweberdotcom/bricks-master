@@ -387,6 +387,24 @@ Template files in `templates/header/`:
 
 Total: **9 header variants**
 
+### Mobile Menu Breakpoint
+
+Ширина, с которой основное меню шапки разворачивается в горизонтальное (ниже — гамбургер + offcanvas), задаётся в Redux: «Шапка → Мобильное меню», поле `header-menu-breakpoint` (`lg` 992px по умолчанию, `xl` 1200px, `xxl` 1400px). Нужна, когда пункты меню не помещаются в контейнер на планшетах и небольших ноутбуках.
+
+**PHP.** Единственная точка чтения — `codeweber_header_breakpoint()` (`functions/global.php`): возвращает `'lg' | 'xl' | 'xxl'`, для пустого или неизвестного значения — `'lg'`. Каждый шаблон в `templates/header/` в начале делает `$cw_bp = codeweber_header_breakpoint();` и собирает из него все классы переключения меню:
+
+```php
+<nav class="navbar navbar-expand-<?= $cw_bp ?> extended ...">
+<div class="offcanvas-header d-<?= $cw_bp ?>-none">
+'container_class' => 'navbar-vertical menu-collapse-nav d-' . $cw_bp . '-none ' . $theme,
+```
+
+Правило для новых и изменяемых шаблонов шапки: **не писать `-lg` в классах, которые зависят от того, развёрнуто меню или свёрнуто** (`navbar-expand-*`, `d-*-none/flex/block`, `ms/me/mx/px-*`, `order-*`, `flex-*`, `justify-content-*`, `col-*` и `gx-*` внутри меню). Классы размеров вроде `dropdown-lg` к брейкпоинту не относятся. С `lg` разметка всех шаблонов совпадает с прежней.
+
+**SCSS.** Свёрнутое/развёрнутое меню собирается циклом по всем брейкпоинтам (`_dropdown.scss`, `.navbar-expand { @each ... }`). Правила, завязанные на конкретный брейкпоинт шапки, пишутся циклом по `(lg, xl, xxl)` с `media-breakpoint-up/down` — так сделаны цвета светлого offcanvas и шапка fancy (`_nav.scss`), мегаменю (`_dropdown.scss`). Компактные отступы пунктов на 992–1199 (`_nav.scss`) исключают шапки xl/xxl через `:where(:not(...))`, не меняя специфичность.
+
+**Сборка.** Сайту с `lg` пересборка не нужна (CSS для lg не изменился). Сайту, где выбран `xl`/`xxl`, нужен CSS, собранный с этими правилами: пересобрать `dist` той темы, которая на нём активна (дочерней или самой codeweber).
+
 ### Page Header Models (Base Mode)
 
 Template files in `templates/pageheader/`:

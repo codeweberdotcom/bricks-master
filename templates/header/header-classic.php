@@ -122,6 +122,7 @@ if ($header_background === '3') {
 
 
 
+$cw_bp = codeweber_header_breakpoint(); // брейкпоинт сворачивания меню (Redux: header-menu-breakpoint)
 $header_navbar_class = [];
 $navbar_collapse_class = [];
 if ($config['navbar-transparent'] === true) {
@@ -177,7 +178,7 @@ if (isset($config['header-bg-color']) && $config['navbar-transparent'] !== true 
 if ($config['navbar-center-nav'] === true) {
     $navbarotherclass = 'navbar-other w-100 d-flex ms-auto';
 } else {
-    $navbarotherclass = 'navbar-other ms-lg-4';
+    $navbarotherclass = 'navbar-other ms-' . $cw_bp . '-4';
 }
 ?>
 
@@ -185,20 +186,20 @@ if ($config['navbar-center-nav'] === true) {
     <?php if ($topbar_enable === '1') { ?>
         <?php get_template_part('templates/header/header', 'topbar'); ?>
     <?php }; ?>
-    <nav class="navbar navbar-expand-lg <?= implode(" ", $header_navbar_class); ?>">
-        <div class="container flex-lg-row flex-nowrap align-items-center">
+    <nav class="navbar navbar-expand-<?= $cw_bp ?> <?= implode(" ", $header_navbar_class); ?>">
+        <div class="container flex-<?= $cw_bp ?>-row flex-nowrap align-items-center">
             <div class="navbar-brand w-100">
                 <a href="<?= htmlspecialchars($config['homeLink']); ?>">
                     <?= get_custom_logo_type($logo); ?>
                 </a>
             </div>
             <div class="navbar-collapse offcanvas offcanvas-nav offcanvas-start <?= implode(" ", $navbar_collapse_class); ?>">
-                <div class="offcanvas-header d-lg-none">
+                <div class="offcanvas-header d-<?= $cw_bp ?>-none">
                     <a href="<?= htmlspecialchars($config['homeLink']); ?>"><?= get_custom_logo_type($config['mobileLogo']); ?></a>
                     <button type="button" class="btn-close <?= $config['btn-close-mobile']; ?>" data-bs-dismiss="offcanvas" aria-label="Close"></button>
                 </div>
-                <div class="offcanvas-body ms-lg-auto d-flex flex-column h-100">
-                    <div class="d-none d-lg-flex align-items-center">
+                <div class="offcanvas-body ms-<?= $cw_bp ?>-auto d-flex flex-column h-100">
+                    <div class="d-none d-<?= $cw_bp ?>-flex align-items-center">
                     <?php
                     wp_nav_menu(
                         array(
@@ -222,7 +223,7 @@ if ($config['navbar-center-nav'] === true) {
                             'theme_location'  => $config['mainMenuName'],
                             'depth'           => 4,
                             'container'       => 'nav',
-                            'container_class' => 'navbar-vertical menu-collapse-nav d-lg-none ' . $_collapse_theme,
+                            'container_class' => 'navbar-vertical menu-collapse-nav d-' . $cw_bp . '-none ' . $_collapse_theme,
                             'container_id'    => $_collapse_nav_id,
                             'menu_class'      => 'navbar-nav',
                             'walker'          => new CodeWeber_Menu_Collapse_Walker(),
@@ -233,11 +234,11 @@ if ($config['navbar-center-nav'] === true) {
                     ?>
 
                     <?php if (is_active_sidebar('mobile-menu-footer')) { ?>
-                        <div class="d-lg-none mt-auto pt-6 pb-6 order-4">
+                        <div class="d-<?= $cw_bp ?>-none mt-auto pt-6 pb-6 order-4">
                             <?php dynamic_sidebar('mobile-menu-footer'); ?>
                         </div>
                     <?php } else {; ?>
-                        <div class="d-lg-none mt-auto pt-6 pb-6 order-4">
+                        <div class="d-<?= $cw_bp ?>-none mt-auto pt-6 pb-6 order-4">
                             <a href="mailto:<?php $email; ?>"><?php $email; ?></a>
                             <a href="tel:<?php codeweber_clean_number($phone1); ?>"><?= $phone1; ?></a>
                             <a href="tel:<?php codeweber_clean_number($phone2); ?>"><?= $phone2; ?></a>
@@ -253,7 +254,7 @@ if ($config['navbar-center-nav'] === true) {
                 <?php if (is_active_sidebar('header-right')) { ?>
                     <ul class="navbar-nav flex-row align-items-center ms-auto">
                         <?php dynamic_sidebar('header-right'); ?>
-                        <li class="nav-item d-lg-none">
+                        <li class="nav-item d-<?= $cw_bp ?>-none">
                             <button class="hamburger offcanvas-nav-btn"><span></span></button>
                         </li>
                     </ul>
@@ -265,7 +266,7 @@ if ($config['navbar-center-nav'] === true) {
                         <?php } ?>
                         <?= $config['languageSelector']; ?>
                         <?= $config['buttonCTA']; ?>
-                        <li class="nav-item d-lg-none">
+                        <li class="nav-item d-<?= $cw_bp ?>-none">
                             <button class="hamburger offcanvas-nav-btn"><span></span></button>
                         </li>
                     </ul>

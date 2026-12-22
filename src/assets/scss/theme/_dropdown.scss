@@ -410,13 +410,15 @@
 //----------------------------------------------------------//
 //	MEGA MENU
 //----------------------------------------------------------//
-// Горизонтальное меню: мегаменю на всю ширину navbar
-@media (min-width: 992px) {
-  .navbar.navbar-expand-lg .dropdown-mega .dropdown-menu.mega-menu {
-    left: 0 !important;
-    right: 0 !important;
-    width: auto !important;
-    max-width: none !important;
+// Горизонтальное меню: мегаменю на всю ширину navbar (для любого брейкпоинта шапки)
+@each $navbar-breakpoint in (lg, xl, xxl) {
+  @include media-breakpoint-up($navbar-breakpoint) {
+    .navbar.navbar-expand-#{$navbar-breakpoint} .dropdown-mega .dropdown-menu.mega-menu {
+      left: 0 !important;
+      right: 0 !important;
+      width: auto !important;
+      max-width: none !important;
+    }
   }
 }
 

@@ -222,6 +222,21 @@ Redux::set_section(
 		'subsection'       => true,
 		'fields'           => array(
 			array(
+				'id'       => 'header-menu-breakpoint',
+				'type'     => 'button_set',
+				'title'    => esc_html__('Mobile Menu Breakpoint', 'codeweber'),
+				'subtitle' => esc_html__('Below this screen width the main menu collapses into the hamburger button.', 'codeweber'),
+				'desc'     => esc_html__('Default: 992px. Choose a wider value if the menu items do not fit on tablets and small laptops.', 'codeweber'),
+				'options'  => array(
+					'lg'  => esc_html__('992px (lg)', 'codeweber'),
+					'xl'  => esc_html__('1200px (xl)', 'codeweber'),
+					'xxl' => esc_html__('1400px (xxl)', 'codeweber'),
+				),
+				'default'  => 'lg',
+				'required' => array('global-header-type', '=', '1'),
+			),
+
+			array(
 				'id'       => 'social-icon-type-mobile-menu',
 				'type'     => 'button_set',
 				'title'    => esc_html__('Social Icon Type Mobile Menu', 'codeweber'),
