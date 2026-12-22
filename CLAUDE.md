@@ -177,6 +177,7 @@ WP-CLI доступен. Условие в `wp-config.php` (`if (!defined('WP_CL
 | Безопасность, чеклист | `doc_claude/security/SECURITY_CHECKLIST.md` |
 | Sidebar-виджеты CPT (архитектура, хуки, управление из child theme) | `doc_claude/components/SIDEBAR_WIDGETS.md` |
 | Социальные иконки (функции, типы, шорткод, staff/vacancy) | `doc_claude/components/SOCIAL_LINKS.md` |
+| Плавающие элементы: HTML-блоки на экране (Redux-повторитель, позиции, ширины экрана, отступы, gotchas Redux) | `doc_claude/components/FLOATING_ELEMENTS.md` |
 | Транслитерация кириллицы в слагах и именах файлов | `doc_claude/components/CYR_TO_LAT.md` |
 | Размеры изображений, фильтрация по CPT, регенерация миниатюр (Redux UI, AJAX, логирование) | `doc_claude/media/MEDIA_TOOLS.md` |
 | Таксономия image_tag + каскадный фильтр медиатеки (grid/list/gallery, AJAX, autocomplete) | `doc_claude/media/MEDIA_FILTERS.md` |

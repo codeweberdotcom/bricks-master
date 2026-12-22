@@ -37,6 +37,7 @@ require_once get_template_directory() . '/functions/lib/class-codeweber-menu-col
 // ── Прочие утилиты ────────────────────────────────────────────────────────────
 require_once get_template_directory() . '/functions/codeweber-nav.php';
 require_once get_template_directory() . '/functions/global.php';
+require_once get_template_directory() . '/functions/floating-elements.php';
 require_once get_template_directory() . '/functions/breadcrumbs.php';
 require_once get_template_directory() . '/functions/cleanup.php';
 require_once get_template_directory() . '/functions/custom.php';

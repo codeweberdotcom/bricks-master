@@ -21696,3 +21696,177 @@ msgstr "Ниже этой ширины экрана основное меню с
 
 msgid "Default: 992px. Choose a wider value if the menu items do not fit on tablets and small laptops."
 msgstr "По умолчанию 992 px. Выберите значение больше, если пункты меню не помещаются на планшетах и небольших ноутбуках."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "-- Select HTML Block --"
+msgstr "-- Выберите HTML-блок --"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+#, php-format
+msgid "(no title) #%d"
+msgstr "(без названия) #%d"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Floating Elements"
+msgstr "Плавающие элементы"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Pin any HTML block to the screen. Each element has its own position, offsets and screen widths where it is shown. The content is created in Html Blocks."
+msgstr "Закрепите любой HTML-блок на экране. У каждого элемента своё положение, отступы и ширины экрана, на которых он показывается. Содержимое создаётся в разделе «Html Блоки»."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Enable Floating Elements"
+msgstr "Включить плавающие элементы"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Elements"
+msgstr "Элементы"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Each element shows one HTML block. Elements appear on the site only when Floating Elements are enabled."
+msgstr "Каждый элемент выводит один HTML-блок. Элементы появляются на сайте, только когда плавающие элементы включены."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Element"
+msgstr "элемент"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Shown"
+msgstr "Показан"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Hidden"
+msgstr "Скрыт"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "HTML Block"
+msgstr "HTML-блок"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Content of the element. Blocks are created and edited in Html Blocks."
+msgstr "Содержимое элемента. Блоки создаются и редактируются в разделе «Html Блоки»."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Show on screens"
+msgstr "Показывать на экранах"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Uncheck the screen widths where the element must be hidden."
+msgstr "Снимите отметку с ширин экрана, на которых элемент нужно скрыть."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Phones: < 576px"
+msgstr "Телефоны: < 576px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Large phones: 576–767px"
+msgstr "Большие телефоны: 576–767px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Tablets: 768–991px"
+msgstr "Планшеты: 768–991px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Small laptops: 992–1199px"
+msgstr "Небольшие ноутбуки: 992–1199px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Laptops: 1200–1399px"
+msgstr "Ноутбуки: 1200–1399px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Large screens: ≥ 1400px"
+msgstr "Большие экраны: ≥ 1400px"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Desktop (≥ 992px): horizontal offset"
+msgstr "Десктоп (≥ 992px): отступ по горизонтали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Distance from the side edge of the screen, e.g. 30px. Not used for the top and bottom center positions."
+msgstr "Расстояние от бокового края экрана, например 30px. Не используется для положений «по центру сверху» и «по центру снизу»."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Desktop (≥ 992px): vertical offset"
+msgstr "Десктоп (≥ 992px): отступ по вертикали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Distance from the top or bottom edge of the screen, e.g. 30px. Not used for the middle positions."
+msgstr "Расстояние от верхнего или нижнего края экрана, например 30px. Не используется для положений «справа по центру» и «слева по центру»."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Tablet (768–991px): horizontal offset"
+msgstr "Планшет (768–991px): отступ по горизонтали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Tablet (768–991px): vertical offset"
+msgstr "Планшет (768–991px): отступ по вертикали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Mobile (< 768px): horizontal offset"
+msgstr "Телефон (< 768px): отступ по горизонтали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Mobile (< 768px): vertical offset"
+msgstr "Телефон (< 768px): отступ по вертикали"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "auto, 320px, 100%… Default: auto."
+msgstr "auto, 320px, 100%… По умолчанию: auto."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Higher values appear on top. Default: 999 — below the sticky header, the mobile menu and modal windows."
+msgstr "Чем больше значение, тем выше слой. По умолчанию 999 — ниже закреплённой шапки, мобильного меню и модальных окон."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Additional CSS Classes"
+msgstr "Дополнительные CSS-классы"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgid "Separated by spaces, e.g. shadow-lg rounded."
+msgstr "Через пробел, например shadow-lg rounded."
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Position"
+msgstr "Положение"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Bottom right"
+msgstr "Справа снизу"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Bottom left"
+msgstr "Слева снизу"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Bottom center"
+msgstr "По центру снизу"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Top right"
+msgstr "Справа сверху"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Top left"
+msgstr "Слева сверху"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Top center"
+msgstr "По центру сверху"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Middle right"
+msgstr "Справа по центру"
+
+#: redux-framework/sample/sections/codeweber/floating-elements.php
+msgctxt "floating element"
+msgid "Middle left"
+msgstr "Слева по центру"

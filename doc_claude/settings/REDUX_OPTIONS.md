@@ -39,6 +39,7 @@ All settings organized by section:
 | Social Networks | Social media links | `facebook`, `twitter`, `instagram`, ... | `socials.php` |
 | Yandex Maps | Map configuration | `yandex_map`, `yandex_coordinates`, ... | `yandex-maps-settings.php` |
 | Custom Post Types | Per-CPT settings | `single_header_select_*`, `archive_template_select_*`, ... | `cpt-type.php` |
+| Floating Elements | HTML blocks pinned to the screen | `floating_elements_enabled`, `floating_elements_items` | `floating-elements.php` |
 
 ---
 
@@ -998,6 +999,23 @@ $_cw_bg = cw_content_wrapper_bg_attrs();
 - SMTP server configuration
 - Email sender settings
 - Mail template options
+
+### Floating Elements
+
+**File:** `floating-elements.php` · вывод: `functions/floating-elements.php`
+
+```php
+'floating_elements_enabled' => '1' | '0'
+// Общий переключатель вывода плавающих элементов. Default: off.
+
+'floating_elements_items' => [ ... ]
+// Повторитель (group_values, до 10 элементов): HTML-блок (CPT html_blocks), положение,
+// ширины экрана xs…xxl, отступы для десктопа/планшета/телефона, ширина, z-index, классы.
+// Поля элемента — с приставкой fe_: fe_status, fe_html_block, fe_position, fe_screens,
+// fe_offset_{x|y}_{desktop|tablet|mobile}, fe_width, fe_z_index, fe_css_class.
+// Читать через codeweber_floating_elements_get_items().
+// Подробнее (формат хранения, вывод, gotchas Redux-повторителя): doc_claude/components/FLOATING_ELEMENTS.md
+```
 
 ### Repeater Fields
 
