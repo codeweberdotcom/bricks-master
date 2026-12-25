@@ -21431,7 +21431,7 @@ msgstr "Нет офиса рядом?"
 
 #: templates/archives/offices/offices_3.php
 msgid "Call us — a consultant will suggest the nearest office and the documents you need."
-msgstr "Позвоните — консультант подскажет ближайший офис и нужные документы."
+msgstr "Позвоните — консультант подскажет ближайший офис и необходимые документы."
 
 #: functions/cpt/cpt-offices.php
 msgid "Main office"
