@@ -570,6 +570,8 @@ The block editor shows the available variables under «Тема письма», 
 
 **Sender (SMTP gotcha).** With theme SMTP on, `send_via_smtp()` uses the form's `senderEmail` as From, falling back to Redux `smtp_from_email` only if empty — and `senderEmail` itself falls back to `default_sender_email` → `admin_email`. Many SMTP providers (e.g. Beget: `550 You can send from only local domains and existing mailboxes`) reject a From that is not a mailbox of the SMTP account. Set «Email отправителя по умолчанию» to the SMTP mailbox.
 
+**Other theme mail.** Forms send through their own PHPMailer. Everything else (event registration notices, newsletter, testimonials, WordPress core mail) uses `wp_mail()`, which gets the same Redux SMTP settings and the SMTP sender from `functions/integrations/smtp/smtp-wp-mail.php` — see `doc_claude/settings/REDUX_OPTIONS.md` → Email (SMTP).
+
 ### Consent records and document revisions
 
 After every submission `codeweber_form_after_saved` → `codeweber_forms_save_consents_on_submit()` (`codeweber-forms-user-consents.php`):

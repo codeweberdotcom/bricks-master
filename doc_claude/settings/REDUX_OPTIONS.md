@@ -1000,6 +1000,13 @@ $_cw_bg = cw_content_wrapper_bg_attrs();
 - Email sender settings
 - Mail template options
 
+Options: `smtp_enabled`, `smtp_host`, `smtp_port`, `smtp_encryption` (`ssl` / `tls` / none), `smtp_username`, `smtp_password`, `smtp_from_email`, `smtp_from_name`.
+
+Who uses them:
+- **CodeWeber Forms** (`CodeweberFormsMailer::send_via_smtp()`) and the «Send test email» button — their own PHPMailer instance. A passing test email does not prove that `wp_mail()` works.
+- **Every `wp_mail()` call** — `functions/integrations/smtp/smtp-wp-mail.php` hooks `phpmailer_init` (priority 20). When `smtp_enabled` is on, it applies host, port, encryption and credentials, and always sets From to `smtp_from_email` / `smtp_from_name` (falls back to the username if it is an email). This covers event registration notices, newsletter, testimonials, documents and WordPress core mail. Before this module those went through PHP `mail()` from `admin_email`.
+- The hook steps aside when a dedicated SMTP plugin is active (WP Mail SMTP, Post SMTP, FluentSMTP, Easy WP SMTP) or when the filter `codeweber_smtp_wp_mail_enabled` returns `false`.
+
 ### Floating Elements
 
 **File:** `floating-elements.php` · вывод: `functions/floating-elements.php`
