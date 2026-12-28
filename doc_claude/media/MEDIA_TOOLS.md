@@ -30,8 +30,8 @@
 | `cw_square_lg` | 600×600 | ✓ | карточка 2-col grid, vacancy square |
 | `cw_square_xl` | 900×900 | ✓ | projects archive |
 | `cw_landscape_xs` | 140×88 | ✓ | swiper thumbs |
-| `cw_landscape_sm` | 383×250 | ✓ | sidebar image |
-| `cw_landscape_md` | 560×350 | ✓ | related posts |
+| `cw_landscape_sm` | 383×250 | ✓ | small landscape (cards, widgets) |
+| `cw_landscape_md` | 560×350 | ✓ | related posts; event/vacancy sidebar image (`srcset` adds lg/xl for HiDPI) |
 | `cw_landscape_lg` | 960×600 | ✓ | post single main |
 | `cw_landscape_xl` | 1070×668 | ✓ | event/vacancy single main |
 | `cw_landscape_hd` | 1600×900 | ✓ | projects hero |

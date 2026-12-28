@@ -287,16 +287,23 @@ function codeweber_sidebar_widget_vacancies($sidebar_id) {
                 <?php
                 if (!$sidebar_disable_image) :
                     $thumbnail_id = get_post_thumbnail_id();
-                    $image_url = '';
+                    $image_html = '';
                     if ($thumbnail_id) {
-                        $image_url = wp_get_attachment_image_url($thumbnail_id, 'cw_landscape_sm');
-                    }
-                    if (empty($image_url)) {
-                        $image_url = get_template_directory_uri() . '/dist/assets/img/photos/about6.jpg';
+                        // md (560×350) + srcset (lg/xl): sm (383×250) is upscaled and blurry in the sidebar column.
+                        $image_html = wp_get_attachment_image($thumbnail_id, 'cw_landscape_md', false, [
+                            'class'   => 'img-fluid',
+                            'alt'     => get_the_title(),
+                            'sizes'   => '(min-width: 992px) 33vw, 100vw',
+                            'loading' => false,
+                        ]);
                     }
                 ?>
                 <figure<?php echo $card_radius ? ' class="' . esc_attr($card_radius) . '"' : ''; ?>>
-                    <img src="<?php echo esc_url($image_url); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" class="img-fluid">
+                    <?php if ($image_html) : ?>
+                        <?php echo $image_html; ?>
+                    <?php else : ?>
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/dist/assets/img/photos/about6.jpg'); ?>" alt="<?php echo esc_attr(get_the_title()); ?>" class="img-fluid">
+                    <?php endif; ?>
                 </figure>
                 <?php endif; ?>
 
@@ -713,11 +720,16 @@ function codeweber_sidebar_widget_events($sidebar_id) {
     <div class="card text-dark<?php echo $card_radius ? ' ' . esc_attr( $card_radius ) : ''; ?>">
 
         <?php if ( ! $sidebar_disable_image && has_post_thumbnail() ) :
-            $sidebar_img = get_the_post_thumbnail_url( $event_id, 'cw_landscape_sm' );
+            // md (560×350) + srcset (lg/xl): sm (383×250) is upscaled and blurry in the sidebar column.
+            $sidebar_img = wp_get_attachment_image( get_post_thumbnail_id( $event_id ), 'cw_landscape_md', false, [
+                'class'   => 'img-fluid',
+                'alt'     => get_the_title(),
+                'sizes'   => '(min-width: 992px) 33vw, 100vw',
+                'loading' => false,
+            ] );
             if ( $sidebar_img ) : ?>
             <figure<?php echo $card_radius ? ' class="' . esc_attr( $card_radius ) . '"' : ''; ?>>
-                <img src="<?php echo esc_url( $sidebar_img ); ?>"
-                    alt="<?php echo esc_attr( get_the_title() ); ?>" class="img-fluid">
+                <?php echo $sidebar_img; ?>
             </figure>
         <?php endif; endif; ?>
 

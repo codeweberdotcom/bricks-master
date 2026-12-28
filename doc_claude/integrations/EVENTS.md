@@ -105,7 +105,7 @@ archive-events.php                                  # Диспетчер: sideba
 
 | Ключ | Тип | Описание |
 |------|-----|---------|
-| `_event_report_text` | wp_editor | Замещает основной контент после окончания события |
+| `_event_report_text` | wp_editor | Замещает основной контент после окончания события. Выводится через `wp_kses_post` — iframe (видео VK/Rutube/YouTube) вырезаются. Отчёт с видео писать в основном контенте (блок «Видео»), а поле отчёта оставлять пустым |
 
 ### Карта
 
@@ -122,7 +122,7 @@ archive-events.php                                  # Диспетчер: sideba
 | Ключ | Тип | Описание |
 |------|-----|---------|
 | `_event_sidebar_hide_author` | checkbox | Скрыть блок автора в сайдбаре |
-| `_event_sidebar_disable_image` | checkbox | Скрыть thumbnail в сайдбаре (thumbnail показывается в контенте) |
+| `_event_sidebar_disable_image` | checkbox | Скрыть thumbnail в сайдбаре (thumbnail показывается в контенте). В сайдбаре thumbnail выводится размером `cw_landscape_md` (560×350) с `srcset` (lg/xl) |
 | `_event_hide_seats_counter` | checkbox | Скрыть счётчик мест для этого события |
 | `_event_hide_add_to_calendar` | checkbox | Скрыть кнопки «Apple Calendar» и «Google Calendar» |
 
