@@ -1472,6 +1472,8 @@ class CodeweberFormsAPI {
             $template_data = [
                 'form_name'       => $form_settings['formTitle'] ?? 'Contact Form',
                 'fields'          => $fields,
+                // Подписи полей из блоков формы: vid_insurance → «Интересующий вид страхования»
+                'field_labels'    => CodeweberFormsMailer::get_form_field_labels($form_id),
                 'user_name'       => $fields['name'] ?? '',
                 'user_email'      => $fields['email'] ?? '',
                 'submission_date' => current_time('mysql'),

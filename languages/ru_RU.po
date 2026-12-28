@@ -7264,7 +7264,7 @@ msgstr "Поля формы"
 #: functions/integrations/codeweber-forms/codeweber-forms-api.php:1726
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-email-templates.php:632
 msgid "Form Fields:"
-msgstr "Поля Формы:"
+msgstr "Поля формы:"
 
 #: functions/cpt/cpt-events.php:410
 #, fuzzy
@@ -7488,9 +7488,8 @@ msgid "Friday"
 msgstr "Пятница"
 
 #: functions/integrations/yandex-maps/class-codeweber-yandex-maps.php:470
-#, fuzzy
 msgid "From"
-msgstr "Пожалуйста, предоставьте текст для перевода."
+msgstr "Откуда"
 
 #: functions/integrations/personal-data-v2/providers/class-cf7-provider.php:107
 #: functions/integrations/personal-data-v2/providers/class-cf7-provider.php:345
@@ -7518,9 +7517,8 @@ msgstr ""
 
 #: functions/integrations/codeweber-forms/codeweber-forms-api.php:1724
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-email-templates.php:629
-#, fuzzy
 msgid "From:"
-msgstr "Пожалуйста, предоставьте текст для перевода."
+msgstr "От:"
 
 #: functions/admin/events-settings.php:40
 msgid "Frontend Display"
@@ -15873,9 +15871,8 @@ msgstr "Старший уровень"
 
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-admin.php:572
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-admin.php:587
-#, fuzzy
 msgid "Sent"
-msgstr "Пожалуйста, предоставьте текст для перевода."
+msgstr "Отправлено"
 
 #: functions/integrations/s3-storage/inc/views/settings.php:140
 #, fuzzy

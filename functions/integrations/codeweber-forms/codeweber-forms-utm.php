@@ -103,13 +103,13 @@ class CodeweberFormsUTM {
             return '';
         }
         
-        $html = '<h4 style="margin-top: 20px; margin-bottom: 10px;">UTM Parameters</h4>';
+        $html = '<h4 style="margin-top: 20px; margin-bottom: 10px;">' . esc_html__('UTM Parameters', 'codeweber') . '</h4>';
         $html .= '<table style="width: 100%; border-collapse: collapse; margin: 20px 0;">';
         $html .= '<thead><tr style="background-color: #f5f5f5;"><th style="padding: 10px; text-align: left; border: 1px solid #ddd;">' . __('Parameter', 'codeweber') . '</th>';
         $html .= '<th style="padding: 10px; text-align: left; border: 1px solid #ddd;">' . __('Value', 'codeweber') . '</th></tr></thead>';
         $html .= '<tbody>';
         
-        // UTM labels (always in English - technical terms)
+        // utm_* — общепринятые технические названия, оставляем как есть; остальное переводим
         $labels = [
             'utm_source' => 'UTM Source',
             'utm_medium' => 'UTM Medium',
@@ -117,8 +117,8 @@ class CodeweberFormsUTM {
             'utm_term' => 'UTM Term',
             'utm_content' => 'UTM Content',
             'utm_id' => 'UTM ID',
-            'referrer' => 'Referrer',
-            'landing_page' => 'Landing Page',
+            'referrer' => __('Referrer', 'codeweber'),
+            'landing_page' => __('Landing Page', 'codeweber'),
         ];
         
         foreach ($utm_data as $key => $value) {

@@ -556,6 +556,10 @@ A field value wins over a built-in variable with the same name (a field named `d
 
 The block editor shows the available variables under «Тема письма», built from the `fieldName` of the form's own `form-field` blocks (`edit.js`, `subjectVariables`).
 
+**Email body — field labels.** `send_email()` passes `field_labels` (from `CodeweberFormsMailer::get_form_field_labels($form_id)`: `fieldName => fieldLabel` of the CPT form's `form-field` blocks) to `process_template()`, so the fields table shows «Интересующий вид страхования» instead of «Vid insurance». Fallback for forms without blocks: `get_field_label()` map, then `ucfirst(fieldName)`. The table skips service keys starting with `_` (`_utm_data` is rendered separately, `_form_name` is already in the header) and `form_consents_<ID>` when `newsletter_consents` is present — that row (label «Согласия», all form consents, not only newsletter) lists the consent documents as links. If the submission has no email, ` ({user_email})` is removed from the template (no empty «()» after the name). UTM block: heading, «Referrer», «Landing Page» are translatable; `utm_*` labels stay English.
+
+**Gotcha — saved templates freeze translations.** The default admin template is built with `__()` at send time. Once «Шаблоны писем» is saved, the already-translated HTML is stored in `codeweber_forms_email_templates`, and later fixes in `ru_RU.po` no longer reach it — re-save the template (or reset it) after translation fixes.
+
 **Sender (SMTP gotcha).** With theme SMTP on, `send_via_smtp()` uses the form's `senderEmail` as From, falling back to Redux `smtp_from_email` only if empty — and `senderEmail` itself falls back to `default_sender_email` → `admin_email`. Many SMTP providers (e.g. Beget: `550 You can send from only local domains and existing mailboxes`) reject a From that is not a mailbox of the SMTP account. Set «Email отправителя по умолчанию» to the SMTP mailbox.
 
 ### Security Settings

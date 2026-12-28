@@ -390,8 +390,8 @@ class CodeweberFormsMailer {
         // Заменяем переменные в шаблоне
         $submission_timestamp = strtotime($data['submission_date'] ?? 'now');
         
-        // Форматируем поля формы
-        $form_fields_html = self::format_form_fields($data['fields'] ?? []);
+        // Форматируем поля формы (подписи полей — из самой формы, если переданы)
+        $form_fields_html = self::format_form_fields($data['fields'] ?? [], $data['field_labels'] ?? []);
         
         // Добавляем UTM данные, если есть
         $utm_data = [];
@@ -420,17 +420,57 @@ class CodeweberFormsMailer {
         ];
         
         $content = $template;
+        // Email не указан (в форме нет такого поля) — убираем пустые скобки после имени: «Иван ()» → «Иван»
+        if ((string) ($data['user_email'] ?? '') === '') {
+            $content = str_replace([' ({user_email})', '({user_email})'], '', $content);
+        }
         foreach ($replacements as $key => $value) {
             $content = str_replace($key, $value, $content);
         }
 
         return self::apply_wrapper($content);
     }
+
+    /**
+     * Field labels of a CPT form: fieldName => fieldLabel from its form-field blocks.
+     *
+     * @param int|string $form_id Form ID (codeweber_form post).
+     * @return array<string,string>
+     */
+    public static function get_form_field_labels($form_id) {
+        if (!is_numeric($form_id)) {
+            return [];
+        }
+        $post = get_post((int) $form_id);
+        if (!$post || $post->post_type !== 'codeweber_form' || !has_blocks($post->post_content)) {
+            return [];
+        }
+
+        $labels = [];
+        $walk   = function ($blocks) use (&$walk, &$labels) {
+            foreach ($blocks as $block) {
+                if (($block['blockName'] ?? '') === 'codeweber-blocks/form-field') {
+                    $name  = (string) ($block['attrs']['fieldName'] ?? '');
+                    $label = trim(wp_strip_all_tags((string) ($block['attrs']['fieldLabel'] ?? '')));
+                    if ($name !== '' && $label !== '' && !isset($labels[$name])) {
+                        $labels[$name] = $label;
+                    }
+                }
+                if (!empty($block['innerBlocks'])) {
+                    $walk($block['innerBlocks']);
+                }
+            }
+        };
+        $walk(parse_blocks($post->post_content));
+
+        return $labels;
+    }
     
     /**
      * Format form fields for email
      */
-    private static function format_form_fields($fields) {
+    private static function format_form_fields($fields, $labels = []) {
+        $labels = is_array($labels) ? $labels : [];
         if (empty($fields) || !is_array($fields)) {
             return '<p>' . __('No fields provided.', 'codeweber') . '</p>';
         }
@@ -447,8 +487,13 @@ class CodeweberFormsMailer {
         $html .= '<tbody>';
         
         foreach ($fields as $field_name => $field_value) {
-            // Пропускаем служебные поля UTM (они обрабатываются отдельно)
-            if ($field_name === '_utm_data') {
+            // Пропускаем служебные поля (_utm_data выводится отдельно, _form_name — уже в шапке письма)
+            if (is_string($field_name) && strpos($field_name, '_') === 0) {
+                continue;
+            }
+
+            // form_consents_<ID> = 1 дублируют строку «Согласия» со ссылками на документы
+            if (is_string($field_name) && preg_match('/^form_consents_\d+$/', $field_name) && !empty($fields['newsletter_consents'])) {
                 continue;
             }
 
@@ -549,7 +594,8 @@ class CodeweberFormsMailer {
                 }
                 
                 if (!empty($consent_links)) {
-                    $label = __('Newsletter Consents', 'codeweber');
+                    // Здесь все согласия формы (персональные данные, рассылка...), не только рассылка
+                    $label = __('Consents', 'codeweber');
                     // Выводим каждое согласие с новой строки
                     $value = implode('<br>', $consent_links);
                     // Для newsletter_consents значение уже содержит HTML-ссылки, не экранируем
@@ -560,7 +606,10 @@ class CodeweberFormsMailer {
                 }
             } else {
                 // Получаем переведенный label для поля
-                $label = self::get_field_label($field_name);
+                // Подпись поля из формы («Вид страхования»), иначе — встроенный перевод / имя поля
+                $label = (is_string($field_name) && !empty($labels[$field_name]))
+                    ? $labels[$field_name]
+                    : self::get_field_label($field_name);
                 $value = is_array($field_value) ? implode(', ', $field_value) : $field_value;
                 $is_html = false; // Обычное текстовое поле
             }
