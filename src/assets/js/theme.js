@@ -660,7 +660,8 @@ var theme = {
           delay: sliderAutoPlayTime,
           disableOnInteraction: false,
           reverseDirection: sliderReverseDirection,
-          pauseOnMouseEnter: false,
+          // data-autoplay-pause="true" (Swiper block option) stops autoplay under the pointer
+          pauseOnMouseEnter: slider1.getAttribute("data-autoplay-pause") === "true",
         },
         allowTouchMove: sliderAllowTouchMove,
         speed: parseInt(sliderSpeed),
