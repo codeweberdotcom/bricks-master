@@ -8362,12 +8362,8 @@ msgid "https://codeweber.ru"
 msgstr "https://codeweber.ru"
 
 #: functions/cpt/cpt-clients.php:172
-#, fuzzy
 msgid "https://example.com"
-msgstr ""
-"К сожалению, я не могу переводить текст с веб-сайтов, так как у меня нет "
-"доступа к интернету и возможности просматривать внешние ресурсы. Пожалуйста, "
-"предоставьте текст, который вы хотите перевести, и я буду рад помочь вам."
+msgstr "https://example.com"
 
 #: redux-framework/sample/sections/codeweber/yandex-maps-settings.php:70
 #, fuzzy
@@ -13716,12 +13712,8 @@ msgstr "Вставьте код Yandex Metrica"
 #: redux-framework/sample/sections/codeweber/floating-social-widget.php:151
 #: redux-framework/sample/sections/codeweber/socials.php:202
 #: redux-framework/sample/sections/extensions/users.php:212
-#, fuzzy
 msgid "QQ"
-msgstr ""
-"Как экспертная система перевода, я готов помочь вам с переводом текста с "
-"английского на русский. Пожалуйста, предоставьте текст, который вы хотите "
-"перевести."
+msgstr "QQ"
 
 #: functions/cpt/cpt-staff.php:310 functions/events/event-qr.php:18
 #: templates/singles/staff/staff_2.php:175
