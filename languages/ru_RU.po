@@ -18407,7 +18407,7 @@ msgstr "Спасибо за ваш отзыв! "
 #: functions/integrations/codeweber-forms/codeweber-forms-shortcode.php:366
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-settings.php:309
 msgid "Thank you! Your message has been sent."
-msgstr "Спасибо! Ваше ссообщение отправлено."
+msgstr "Спасибо! Ваше сообщение отправлено."
 
 #: functions/integrations/dadata/class-codeweber-dadata.php:258
 #: functions/integrations/dadata/class-codeweber-dadata.php:300
@@ -21870,3 +21870,15 @@ msgstr "Справа по центру"
 msgctxt "floating element"
 msgid "Middle left"
 msgstr "Слева по центру"
+
+#: functions/integrations/codeweber-forms/codeweber-forms-mailer.php
+msgid "No valid recipient email address."
+msgstr "Не указан корректный адрес получателя."
+
+#: functions/integrations/codeweber-forms/admin/codeweber-forms-settings.php
+msgid "One or more email addresses where form submissions will be sent by default, separated by commas."
+msgstr "Один или несколько адресов через запятую, на которые по умолчанию отправляются заявки."
+
+#: functions/integrations/codeweber-forms/admin/codeweber-forms-settings.php
+msgid "Variables: {form_name}, {date}, {time}, {site_name} and any form field by its name, e.g. {phone}."
+msgstr "Переменные: {form_name}, {date}, {time}, {site_name} и любое поле формы по имени, например {phone}."

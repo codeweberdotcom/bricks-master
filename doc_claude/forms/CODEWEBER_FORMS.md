@@ -530,6 +530,34 @@ if (class_exists('CodeweberFormsRenderer')) {
 ]
 ```
 
+### Admin notification: recipients, sender, subject (CPT forms)
+
+Block «Форма» → tab «Настройки электронной почты» (attributes `recipientEmail`, `senderEmail`, `senderName`, `subject`). Resolved in `CodeweberFormsAPI::get_form_settings()`: block attribute → post meta `_codeweber_form_*` → `codeweber_forms_options` (Формы → Настройки) → `admin_email`.
+
+**Recipients.** `recipientEmail` (and `default_recipient_email`) may hold several addresses separated by commas, semicolons or spaces. `CodeweberFormsMailer::parse_recipients()` splits, validates (`is_email`) and dedupes them. `CodeweberFormsMailer::send()` sends to all addresses (SMTP path: one `addAddress()` per address; `wp_mail` path: array). If no valid address remains it fires `wp_mail_failed` ("No valid recipient email address.") and returns `false`. The admin setting `default_recipient_email` is saved as a normalized `a@x.ru, b@y.ru` list.
+
+**Subject priority** (`send_email()`, type `admin`):
+1. `customSubject` — subject set in the form itself (block `subject` or meta `_codeweber_form_subject`);
+2. `codeweber_forms_email_templates['admin_notification_subject']` («Шаблоны писем»);
+3. `codeweber_forms_options['default_subject']` → `New Form Submission`.
+
+**Subject variables** — `CodeweberFormsMailer::process_subject($subject, $form_name, $fields)`, applied to every email type:
+
+| Variable | Value |
+|---|---|
+| `{form_name}` | form title |
+| `{site_name}` | site name |
+| `{date}`, `{submission_date}` | submission date (site `date_format`) |
+| `{time}`, `{submission_time}` | submission time `H:i` |
+| `{user_name}`, `{user_email}` | fields `name` / `email` |
+| `{<fieldName>}` | any submitted field by its `fieldName`, e.g. `{phone}`, `{city}`, `{vid_insurance}`; arrays joined with `, ` |
+
+A field value wins over a built-in variable with the same name (a field named `date` replaces `{date}`). Service keys (`_*`, `form_consents_*`, `newsletter_consents`, `testimonial_consents`, `utm_params`, `tracking_data`) are never substituted. Unknown or empty variables are removed. Example: `ОСАГО РФ — {phone} — {date}` → `ОСАГО РФ — +7 (999) 123-45-67 — 28.12.2026`.
+
+The block editor shows the available variables under «Тема письма», built from the `fieldName` of the form's own `form-field` blocks (`edit.js`, `subjectVariables`).
+
+**Sender (SMTP gotcha).** With theme SMTP on, `send_via_smtp()` uses the form's `senderEmail` as From, falling back to Redux `smtp_from_email` only if empty — and `senderEmail` itself falls back to `default_sender_email` → `admin_email`. Many SMTP providers (e.g. Beget: `550 You can send from only local domains and existing mailboxes`) reject a From that is not a mailbox of the SMTP account. Set «Email отправителя по умолчанию» to the SMTP mailbox.
+
 ### Security Settings
 
 ```php

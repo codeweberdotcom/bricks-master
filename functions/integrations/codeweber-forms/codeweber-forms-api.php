@@ -980,11 +980,15 @@ class CodeweberFormsAPI {
                         : (!empty($post_meta['senderName']) 
                             ? $post_meta['senderName'] 
                             : ($default_options['default_sender_name'] ?? get_bloginfo('name'))),
-                    'subject' => !empty($block_attrs['subject']) 
-                        ? $block_attrs['subject'] 
-                        : (!empty($post_meta['subject']) 
-                            ? $post_meta['subject'] 
+                    'subject' => !empty($block_attrs['subject'])
+                        ? $block_attrs['subject']
+                        : (!empty($post_meta['subject'])
+                            ? $post_meta['subject']
                             : ($default_options['default_subject'] ?? __('New Form Submission', 'codeweber'))),
+                    // Тема, заданная в самой форме (блок или мета) — главнее общей темы из «Шаблонов писем»
+                    'customSubject' => !empty($block_attrs['subject'])
+                        ? $block_attrs['subject']
+                        : (!empty($post_meta['subject']) ? $post_meta['subject'] : ''),
                     'successMessage' => !empty($block_attrs['successMessage']) 
                         ? $block_attrs['successMessage'] 
                         : (!empty($post_meta['successMessage']) 
@@ -1421,10 +1425,16 @@ class CodeweberFormsAPI {
             $email_templates = get_option('codeweber_forms_email_templates', []);
             
             if ($type === 'admin') {
+                // Может содержать несколько адресов через запятую — разбирает CodeweberFormsMailer::send()
                 $recipient = $form_settings['recipientEmail'] ?? get_option('admin_email');
-                $subject = isset($email_templates['admin_notification_subject']) && !empty($email_templates['admin_notification_subject'])
-                    ? $email_templates['admin_notification_subject']
-                    : ($form_settings['subject'] ?? __('New Form Submission', 'codeweber'));
+                // Приоритет темы: форма (блок/мета) → «Шаблоны писем» → тема по умолчанию из настроек форм
+                if (!empty($form_settings['customSubject'])) {
+                    $subject = $form_settings['customSubject'];
+                } elseif (!empty($email_templates['admin_notification_subject'])) {
+                    $subject = $email_templates['admin_notification_subject'];
+                } else {
+                    $subject = $form_settings['subject'] ?? __('New Form Submission', 'codeweber');
+                }
             } elseif ($type === 'testimonial_reply') {
                 $recipient = $fields['email'] ?? '';
                 $subject = isset($email_templates['testimonial_reply_subject']) && !empty($email_templates['testimonial_reply_subject'])
@@ -1448,15 +1458,11 @@ class CodeweberFormsAPI {
                     : __('Thank you for your message', 'codeweber');
             }
             
-            // Обработка переменных в теме письма
-            $subject = str_replace(
-                ['{form_name}', '{user_name}', '{site_name}'],
-                [
-                    $form_settings['formTitle'] ?? 'Contact Form',
-                    $fields['name'] ?? '',
-                    get_bloginfo('name')
-                ],
-                $subject
+            // Обработка переменных в теме письма: {form_name}, {date}, {time}, {site_name}, поля формы по имени ({phone}, {city}...)
+            $subject = CodeweberFormsMailer::process_subject(
+                $subject,
+                $form_settings['formTitle'] ?? 'Contact Form',
+                $fields
             );
             
             // Получаем шаблон письма

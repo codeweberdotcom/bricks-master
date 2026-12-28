@@ -17,10 +17,28 @@ class CodeweberFormsMailer {
      */
     public static function send($form_id, $form_data, $recipient, $subject, $message, $files_data = null) {
         global $opt_name;
-        
+
+        // Получатели: строка через запятую/точку с запятой или массив → массив валидных адресов
+        $recipients = self::parse_recipients($recipient);
+        if (empty($recipients)) {
+            do_action(
+                'wp_mail_failed',
+                new WP_Error(
+                    'wp_mail_failed',
+                    __('No valid recipient email address.', 'codeweber'),
+                    array(
+                        'to'      => $recipient,
+                        'subject' => $subject,
+                    )
+                )
+            );
+            return false;
+        }
+        $recipient = $recipients;
+
         // Получаем SMTP настройки из Redux
         $smtp_enabled = class_exists('Redux') ? Redux::get_option($opt_name, 'smtp_enabled') : false;
-        
+
         if ($smtp_enabled) {
             // Используем SMTP
             return self::send_via_smtp($form_id, $form_data, $recipient, $subject, $message, $files_data);
@@ -81,7 +99,9 @@ class CodeweberFormsMailer {
                 : Redux::get_option($opt_name, 'smtp_from_name');
             
             $mail->setFrom($from_email, $from_name);
-            $mail->addAddress($recipient);
+            foreach ((array) $recipient as $recipient_address) {
+                $mail->addAddress($recipient_address);
+            }
             $mail->Subject = $subject;
             $mail->Body = $message;
             $mail->isHTML(true);
@@ -140,6 +160,107 @@ class CodeweberFormsMailer {
         }
     }
     
+    /**
+     * Parse a recipient list into unique valid email addresses.
+     *
+     * Accepts a string separated by commas, semicolons or whitespace, or an array.
+     *
+     * @param string|array $recipients Recipient list.
+     * @return string[] Valid email addresses.
+     */
+    public static function parse_recipients($recipients) {
+        $items  = is_array($recipients) ? $recipients : preg_split('/[\s,;]+/', (string) $recipients);
+        $emails = [];
+        $seen   = [];
+
+        foreach ((array) $items as $item) {
+            if (!is_scalar($item)) {
+                continue;
+            }
+            $email = sanitize_email(trim((string) $item));
+            if ($email === '' || !is_email($email)) {
+                continue;
+            }
+            $key = strtolower($email);
+            if (isset($seen[$key])) {
+                continue;
+            }
+            $seen[$key] = true;
+            $emails[]   = $email;
+        }
+
+        return $emails;
+    }
+
+    /**
+     * Replace variables in an email subject.
+     *
+     * Supported: {form_name}, {site_name}, {date}, {time}, {submission_date},
+     * {submission_time}, {user_name}, {user_email} and any submitted field
+     * by its name, e.g. {phone}, {city}. A field value wins over a built-in
+     * variable with the same name. Unknown or empty variables are removed.
+     *
+     * @param string $subject   Subject template.
+     * @param string $form_name Form title.
+     * @param array  $fields    Submitted fields (field name => value).
+     * @return string
+     */
+    public static function process_subject($subject, $form_name, $fields = []) {
+        $subject = (string) $subject;
+        if (strpos($subject, '{') === false) {
+            return $subject;
+        }
+
+        $fields    = is_array($fields) ? $fields : [];
+        $timestamp = strtotime(current_time('mysql'));
+        $date      = date_i18n(get_option('date_format'), $timestamp);
+        $time      = date_i18n('H:i', $timestamp);
+
+        $to_text = function ($value) {
+            if (is_array($value)) {
+                $parts = [];
+                foreach ($value as $item) {
+                    if (is_scalar($item) && trim((string) $item) !== '') {
+                        $parts[] = trim((string) $item);
+                    }
+                }
+                $value = implode(', ', $parts);
+            } elseif (!is_scalar($value)) {
+                return null;
+            }
+            return trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $value)));
+        };
+
+        $replacements = [
+            '{form_name}'       => (string) $form_name,
+            '{site_name}'       => get_bloginfo('name'),
+            '{date}'            => $date,
+            '{time}'            => $time,
+            '{submission_date}' => $date,
+            '{submission_time}' => $time,
+            '{user_name}'       => isset($fields['name']) ? (string) $to_text($fields['name']) : '',
+            '{user_email}'      => isset($fields['email']) ? (string) $to_text($fields['email']) : '',
+        ];
+
+        // Служебные поля (согласия, UTM, внутренние ключи) в тему не подставляем
+        $service_keys = ['newsletter_consents', 'testimonial_consents', 'form_consents', 'utm_params', 'tracking_data'];
+        foreach ($fields as $key => $value) {
+            if (!is_string($key) || $key === '' || $key[0] === '_' || in_array($key, $service_keys, true) || strpos($key, 'form_consents_') === 0) {
+                continue;
+            }
+            $text = $to_text($value);
+            if ($text === null) {
+                continue;
+            }
+            $replacements['{' . $key . '}'] = $text;
+        }
+
+        $subject = strtr($subject, $replacements);
+        $subject = preg_replace('/\{[A-Za-z0-9_\-]+\}/', '', $subject);
+
+        return trim(preg_replace('/\s{2,}/u', ' ', $subject));
+    }
+
     /**
      * Apply email wrapper if enabled. Extracts body content from full HTML documents.
      */

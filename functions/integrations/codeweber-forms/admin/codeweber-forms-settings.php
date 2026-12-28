@@ -161,7 +161,8 @@ class CodeweberFormsSettings {
         $sanitized = [];
         
         if (isset($input['default_recipient_email'])) {
-            $sanitized['default_recipient_email'] = sanitize_email($input['default_recipient_email']);
+            // Один или несколько адресов через запятую
+            $sanitized['default_recipient_email'] = implode(', ', CodeweberFormsMailer::parse_recipients($input['default_recipient_email']));
         }
         
         if (isset($input['default_sender_email'])) {
@@ -257,8 +258,8 @@ class CodeweberFormsSettings {
     // Field callbacks
     public function recipient_email_field() {
         $value = $this->get_option('default_recipient_email', get_option('admin_email'));
-        echo '<input type="email" name="' . $this->option_name . '[default_recipient_email]" value="' . esc_attr($value) . '" class="regular-text">';
-        echo '<p class="description">' . __('Email address where form submissions will be sent by default.', 'codeweber') . '</p>';
+        echo '<input type="text" name="' . $this->option_name . '[default_recipient_email]" value="' . esc_attr($value) . '" class="regular-text">';
+        echo '<p class="description">' . __('One or more email addresses where form submissions will be sent by default, separated by commas.', 'codeweber') . '</p>';
     }
     
     public function sender_email_field() {
@@ -276,7 +277,8 @@ class CodeweberFormsSettings {
     public function subject_field() {
         $value = $this->get_option('default_subject', __('New Form Submission', 'codeweber'));
         echo '<input type="text" name="' . $this->option_name . '[default_subject]" value="' . esc_attr($value) . '" class="regular-text">';
-        echo '<p class="description">' . __('Default subject line for form submission emails.', 'codeweber') . '</p>';
+        echo '<p class="description">' . __('Default subject line for form submission emails.', 'codeweber') . ' '
+            . esc_html__('Variables: {form_name}, {date}, {time}, {site_name} and any form field by its name, e.g. {phone}.', 'codeweber') . '</p>';
     }
     
     public function rate_limit_enabled_field() {
