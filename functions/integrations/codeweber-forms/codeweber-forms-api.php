@@ -1468,6 +1468,25 @@ class CodeweberFormsAPI {
             // Получаем шаблон письма
             $template = $this->get_email_template($form_id, $type);
             
+            // IP и браузер посетителя — из сохранённой заявки: письмо уходит через WP Cron,
+            // и в момент отправки $_SERVER описывает сам сервер, а не посетителя
+            $ip_address = $this->get_client_ip();
+            $user_agent = $_SERVER['HTTP_USER_AGENT'] ?? '';
+            if ($submission_id) {
+                $submission = (new CodeweberFormsDatabase())->get_submission($submission_id);
+                if ($submission) {
+                    if (!empty($submission->ip_address)) {
+                        $ip_address = $submission->ip_address;
+                    }
+                    if (!empty($submission->user_agent)) {
+                        $user_agent = $submission->user_agent;
+                    }
+                }
+            }
+
+            // Страница, с которой отправлена форма
+            $page = CodeweberFormsMailer::get_page_info($fields);
+
             // Подготовка данных для шаблона
             $template_data = [
                 'form_name'       => $form_settings['formTitle'] ?? 'Contact Form',
@@ -1476,9 +1495,11 @@ class CodeweberFormsAPI {
                 'field_labels'    => CodeweberFormsMailer::get_form_field_labels($form_id),
                 'user_name'       => $fields['name'] ?? '',
                 'user_email'      => $fields['email'] ?? '',
+                'page_title'      => $page['title'],
+                'page_url'        => $page['url'],
                 'submission_date' => current_time('mysql'),
-                'ip_address'      => $this->get_client_ip(),
-                'user_agent'      => $_SERVER['HTTP_USER_AGENT'] ?? '',
+                'ip_address'      => $ip_address,
+                'user_agent'      => $user_agent,
             ];
 
             // Специально для newsletter шаблонов: пытаемся добавить ссылку для отписки
@@ -1728,6 +1749,7 @@ class CodeweberFormsAPI {
         </div>
         <div class="content">
             <p><strong>' . __('Form:', 'codeweber') . '</strong> {form_name}</p>
+            <p><strong>' . __('Page:', 'codeweber') . '</strong> {page_link}</p>
             <p><strong>' . __('Date:', 'codeweber') . '</strong> {submission_date} {submission_time}</p>
             <p><strong>' . __('From:', 'codeweber') . '</strong> {user_name} ({user_email})</p>
             <hr>

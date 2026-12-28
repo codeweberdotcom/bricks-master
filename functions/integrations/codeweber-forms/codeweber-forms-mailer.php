@@ -195,10 +195,11 @@ class CodeweberFormsMailer {
     /**
      * Replace variables in an email subject.
      *
-     * Supported: {form_name}, {site_name}, {date}, {time}, {submission_date},
-     * {submission_time}, {user_name}, {user_email} and any submitted field
-     * by its name, e.g. {phone}, {city}. A field value wins over a built-in
-     * variable with the same name. Unknown or empty variables are removed.
+     * Supported: {form_name}, {page_title}, {page_url}, {site_name}, {date},
+     * {time}, {submission_date}, {submission_time}, {user_name}, {user_email}
+     * and any submitted field by its name, e.g. {phone}, {city}. A field value
+     * wins over a built-in variable with the same name. Unknown or empty
+     * variables are removed together with the separator next to them.
      *
      * @param string $subject   Subject template.
      * @param string $form_name Form title.
@@ -231,8 +232,12 @@ class CodeweberFormsMailer {
             return trim(preg_replace('/\s+/u', ' ', wp_strip_all_tags((string) $value)));
         };
 
+        $page = self::get_page_info($fields);
+
         $replacements = [
             '{form_name}'       => (string) $form_name,
+            '{page_title}'      => $page['title'],
+            '{page_url}'        => $page['url'],
             '{site_name}'       => get_bloginfo('name'),
             '{date}'            => $date,
             '{time}'            => $time,
@@ -255,10 +260,84 @@ class CodeweberFormsMailer {
             $replacements['{' . $key . '}'] = $text;
         }
 
-        $subject = strtr($subject, $replacements);
-        $subject = preg_replace('/\{[A-Za-z0-9_\-]+\}/', '', $subject);
+        // Разделитель между переменными: , ; | / — – или дефис с пробелами
+        $sep = '(?:[,;|\/—–]|-(?=\s))';
 
-        return trim(preg_replace('/\s{2,}/u', ' ', $subject));
+        // Пустая или неизвестная переменная убирается вместе с соседним разделителем:
+        // «{page_title} — {name}, {phone}» без телефона → «… — Иван», без имени → «… — +7 …»
+        if (preg_match_all('/\{[A-Za-z0-9_\-]+\}/', $subject, $found)) {
+            foreach (array_unique($found[0]) as $placeholder) {
+                if (isset($replacements[$placeholder]) && $replacements[$placeholder] !== '') {
+                    continue;
+                }
+                $quoted = preg_quote($placeholder, '/');
+                // Сначала вместе с разделителем после переменной, иначе — с разделителем перед ней
+                $subject = preg_replace('/' . $quoted . '\s*' . $sep . '\s*/u', '', $subject);
+                $subject = preg_replace('/\s*' . $sep . '\s*' . $quoted . '/u', '', $subject);
+                $subject = str_replace($placeholder, '', $subject);
+            }
+        }
+
+        $subject = strtr($subject, array_filter($replacements, function ($value) {
+            return $value !== '';
+        }));
+        $subject = preg_replace('/\s{2,}/u', ' ', $subject);
+        // Разделители, оставшиеся в начале или в конце темы
+        $subject = preg_replace('/^(?:\s*' . $sep . ')+\s*|(?:\s*' . $sep . ')+\s*$/u', '', $subject);
+
+        return trim($subject);
+    }
+
+    /**
+     * Page the form was submitted from: title and URL.
+     *
+     * Taken from the referrer saved with the submission (_utm_data). Only URLs
+     * of this site are accepted. When the URL is not a single post or page
+     * (archive, search), the URL itself is used as the title.
+     *
+     * @param array $fields Submitted fields.
+     * @return array{title:string,url:string}
+     */
+    public static function get_page_info($fields) {
+        $empty = ['title' => '', 'url' => ''];
+        $utm   = (is_array($fields) && isset($fields['_utm_data']) && is_array($fields['_utm_data'])) ? $fields['_utm_data'] : [];
+        $url   = (isset($utm['referrer']) && is_string($utm['referrer'])) ? trim($utm['referrer']) : '';
+        if ($url === '') {
+            return $empty;
+        }
+
+        $url       = preg_replace('/#.*$/', '', $url);
+        $scheme    = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
+        $host      = strtolower((string) wp_parse_url($url, PHP_URL_HOST));
+        $site_host = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
+        if ($host === '' || $host !== $site_host || !in_array($scheme, ['http', 'https'], true)) {
+            return $empty;
+        }
+        $url = esc_url_raw($url);
+        if ($url === '') {
+            return $empty;
+        }
+
+        $post_id = url_to_postid($url);
+        if (!$post_id && get_option('show_on_front') === 'page') {
+            // Главная страница со статической страницей
+            $path      = untrailingslashit((string) wp_parse_url($url, PHP_URL_PATH));
+            $home_path = untrailingslashit((string) wp_parse_url(home_url('/'), PHP_URL_PATH));
+            if ($path === $home_path) {
+                $post_id = (int) get_option('page_on_front');
+            }
+        }
+
+        $title = '';
+        if ($post_id) {
+            $title = html_entity_decode(wp_strip_all_tags((string) get_post_field('post_title', $post_id)), ENT_QUOTES, 'UTF-8');
+            $title = trim(preg_replace('/\s+/u', ' ', $title));
+        }
+        if ($title === '') {
+            $title = rawurldecode($url);
+        }
+
+        return ['title' => $title, 'url' => $url];
     }
 
     /**
@@ -404,8 +483,18 @@ class CodeweberFormsMailer {
             $utm_html = CodeweberFormsUTM::format_utm_for_email($utm_data);
         }
         
+        // Страница, с которой отправлена форма: название — ссылка на неё
+        $page_url   = (string) ($data['page_url'] ?? '');
+        $page_title = (string) ($data['page_title'] ?? '');
+        $page_link  = $page_url !== ''
+            ? '<a href="' . esc_url($page_url) . '">' . esc_html($page_title !== '' ? $page_title : $page_url) . '</a>'
+            : '';
+
         $replacements = [
             '{form_name}'        => $data['form_name'] ?? '',
+            '{page_title}'       => esc_html($page_title),
+            '{page_url}'         => esc_url($page_url),
+            '{page_link}'        => $page_link,
             '{form_fields}'      => $form_fields_html . $utm_html,
             '{user_name}'        => $data['user_name'] ?? '',
             '{user_email}'       => $data['user_email'] ?? '',
@@ -423,6 +512,11 @@ class CodeweberFormsMailer {
         // Email не указан (в форме нет такого поля) — убираем пустые скобки после имени: «Иван ()» → «Иван»
         if ((string) ($data['user_email'] ?? '') === '') {
             $content = str_replace([' ({user_email})', '({user_email})'], '', $content);
+        }
+        // Страница не определена — убираем строку «Страница:» стандартных шаблонов целиком
+        if ($page_link === '') {
+            $content = preg_replace('#<p>\s*<strong>[^<]*</strong>\s*\{page_link\}\s*</p>\s*#u', '', $content);
+            $content = preg_replace('#\s*<strong>[^<]*</strong>\s*\{page_link\}\s*<br\s*/?>#u', '', $content);
         }
         foreach ($replacements as $key => $value) {
             $content = str_replace($key, $value, $content);

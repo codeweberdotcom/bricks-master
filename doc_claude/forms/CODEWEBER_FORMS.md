@@ -546,15 +546,23 @@ Block «Форма» → tab «Настройки электронной поч�
 | Variable | Value |
 |---|---|
 | `{form_name}` | form title |
+| `{page_title}` | title of the page the form was sent from (see «Page» below) |
+| `{page_url}` | URL of that page |
 | `{site_name}` | site name |
 | `{date}`, `{submission_date}` | submission date (site `date_format`) |
 | `{time}`, `{submission_time}` | submission time `H:i` |
 | `{user_name}`, `{user_email}` | fields `name` / `email` |
 | `{<fieldName>}` | any submitted field by its `fieldName`, e.g. `{phone}`, `{city}`, `{vid_insurance}`; arrays joined with `, ` |
 
-A field value wins over a built-in variable with the same name (a field named `date` replaces `{date}`). Service keys (`_*`, `form_consents_*`, `newsletter_consents`, `testimonial_consents`, `utm_params`, `tracking_data`) are never substituted. Unknown or empty variables are removed. Example: `ОСАГО РФ — {phone} — {date}` → `ОСАГО РФ — +7 (999) 123-45-67 — 28.12.2026`.
+A field value wins over a built-in variable with the same name (a field named `date` replaces `{date}`). Service keys (`_*`, `form_consents_*`, `newsletter_consents`, `testimonial_consents`, `utm_params`, `tracking_data`) are never substituted. Unknown or empty variables are removed together with the separator next to them (`, ; | / — –` or ` - `): first the separator after the variable, otherwise the one before it; leftover separators at the start/end are trimmed. Example: `Заявка: {page_title} — {name}, {phone}, {date}` → `Заявка: Автострахование ОСАГО РФ в Мариуполе — Иван, +7 (949) 000-00-03, 28.12.2026`; without a phone → `… — Иван, 28.12.2026`; without a name → `… — +7 (949) 000-00-03, 28.12.2026`.
 
 The block editor shows the available variables under «Тема письма», built from the `fieldName` of the form's own `form-field` blocks (`edit.js`, `subjectVariables`).
+
+**Page the form was sent from.** `CodeweberFormsMailer::get_page_info($fields)` → `['title' => …, 'url' => …]`. Source: `$fields['_utm_data']['referrer']` — the `HTTP_REFERER` of the submit REST request, i.e. the page with the form (for modal forms — the page where the modal was opened). Only URLs of this site (same host as `home_url()`, http/https) are accepted; the `#fragment` is dropped. Title: `url_to_postid()` → raw `post_title` (static front page via `page_on_front`); when the URL is not a single post/page (archive, search) the URL itself is the title. Used by `{page_title}` / `{page_url}` in subjects and by the email body variables `{page_link}` (`<a href="url">title</a>`), `{page_title}`, `{page_url}`. The default admin templates (`CodeweberFormsAPI::get_default_template()` and `CodeweberFormsEmailTemplates::get_default_admin_template()`) have a «Страница:» row with `{page_link}` after «Форма:»; when the page is unknown, `process_template()` removes that row (`<p><strong>…</strong> {page_link}</p>` or `<strong>…</strong> {page_link}<br>`). Saved templates do not get the row automatically — add `{page_link}` by hand («Шаблоны писем» lists it).
+
+**IP / User Agent in the email.** The admin email is sent from WP Cron, where `$_SERVER` is the server itself. `send_email()` therefore takes `ip_address` / `user_agent` from the saved submission (`CodeweberFormsDatabase::get_submission($submission_id)`), falling back to the current request only when there is no record.
+
+**Option values (select / radio / checkbox).** An option with an empty `value` submits its label — in the theme renderer (`codeweber-forms-renderer.php`, used for CPT forms on the frontend) and in the plugin block (`form-field/render.php`, `save.js`). Before the fix, forms whose options had `value: ""` rendered `value=""` for every option and submissions/emails got an empty value.
 
 **Email body — field labels.** `send_email()` passes `field_labels` (from `CodeweberFormsMailer::get_form_field_labels($form_id)`: `fieldName => fieldLabel` of the CPT form's `form-field` blocks) to `process_template()`, so the fields table shows «Интересующий вид страхования» instead of «Vid insurance». Fallback for forms without blocks: `get_field_label()` map, then `ucfirst(fieldName)`. The table skips service keys starting with `_` (`_utm_data` is rendered separately, `_form_name` is already in the header) and `form_consents_<ID>` when `newsletter_consents` is present — that row (label «Согласия», all form consents, not only newsletter) lists the consent documents as links. If the submission has no email, ` ({user_email})` is removed from the template (no empty «()» after the name). UTM block: heading, «Referrer», «Landing Page» are translatable; `utm_*` labels stay English.
 

@@ -210,6 +210,9 @@ class CodeweberFormsEmailTemplates {
             . '</table>';
         $replacements = [
             '{form_name}'       => __('Contact form', 'codeweber'),
+            '{page_link}'       => '<a href="' . esc_url(home_url('/')) . '">' . esc_html($site_name) . '</a>',
+            '{page_title}'      => esc_html($site_name),
+            '{page_url}'        => esc_url(home_url('/')),
             '{form_fields}'     => $sample_fields,
             '{user_name}'       => __('Sample User', 'codeweber'),
             '{user_email}'      => 'sample@example.com',
@@ -625,6 +628,7 @@ class CodeweberFormsEmailTemplates {
         <div class="content">
             <p>
                 <strong>' . __('Form:', 'codeweber') . '</strong> {form_name}<br>
+                <strong>' . __('Page:', 'codeweber') . '</strong> {page_link}<br>
                 <strong>' . __('Date:', 'codeweber') . '</strong> {submission_date} {submission_time}<br>
                 <strong>' . __('From:', 'codeweber') . '</strong> {user_name} ({user_email})
             </p>
@@ -1023,6 +1027,9 @@ class CodeweberFormsEmailTemplates {
                                 'vars' => array_merge([
                                     '{form_name}'       => __('Form name', 'codeweber'),
                                     '{form_fields}'     => __('Form fields', 'codeweber'),
+                                    '{page_link}'       => __('Page title with a link to it', 'codeweber'),
+                                    '{page_title}'      => __('Page Title', 'codeweber'),
+                                    '{page_url}'        => __('Page URL', 'codeweber'),
                                     '{user_name}'       => __('User name', 'codeweber'),
                                     '{user_email}'      => __('User email', 'codeweber'),
                                     '{submission_date}' => __('Date', 'codeweber'),

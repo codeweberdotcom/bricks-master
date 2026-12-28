@@ -807,7 +807,11 @@ class CodeweberFormsRenderer {
                         >
                             <option value=""><?php echo esc_html($placeholder ?: $field_label ?: __('Select...', 'codeweber')); ?></option>
                             <?php foreach ($options as $option): ?>
-                                <option value="<?php echo esc_attr($option['value'] ?? ''); ?>" <?php echo ($default_value && $default_value === ($option['value'] ?? '')) ? 'selected' : ''; ?>>
+                                <?php
+                                // Пустое значение варианта → отправляется его подпись
+                                $opt_value = (($option['value'] ?? '') !== '') ? $option['value'] : ($option['label'] ?? '');
+                                ?>
+                                <option value="<?php echo esc_attr($opt_value); ?>" <?php echo ($default_value && $default_value === $opt_value) ? 'selected' : ''; ?>>
                                     <?php echo esc_html($option['label'] ?? ''); ?>
                                 </option>
                             <?php endforeach; ?>
@@ -842,7 +846,7 @@ class CodeweberFormsRenderer {
                                     type="radio"
                                     id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                     name="<?php echo esc_attr($field_name); ?>"
-                                    value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                    value="<?php echo esc_attr($opt_value); ?>"
                                     autocomplete="off"
                                     <?php echo $opt_checked; ?>
                                     <?php echo $required_attr; ?>
@@ -859,7 +863,7 @@ class CodeweberFormsRenderer {
                                         type="radio"
                                         id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                         name="<?php echo esc_attr($field_name); ?>"
-                                        value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                        value="<?php echo esc_attr($opt_value); ?>"
                                         <?php echo $opt_checked; ?>
                                         <?php echo $required_attr; ?>
                                     />
@@ -875,7 +879,7 @@ class CodeweberFormsRenderer {
                                     type="radio"
                                     id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                     name="<?php echo esc_attr($field_name); ?>"
-                                    value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                    value="<?php echo esc_attr($opt_value); ?>"
                                     <?php echo $opt_checked; ?>
                                     <?php echo $required_attr; ?>
                                 />
@@ -918,7 +922,7 @@ class CodeweberFormsRenderer {
                                         type="checkbox"
                                         id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                         name="<?php echo esc_attr($field_name); ?>[]"
-                                        value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                        value="<?php echo esc_attr($opt_value); ?>"
                                         autocomplete="off"
                                         <?php echo $opt_checked; ?>
                                     />
@@ -934,7 +938,7 @@ class CodeweberFormsRenderer {
                                             type="checkbox"
                                             id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                             name="<?php echo esc_attr($field_name); ?>[]"
-                                            value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                            value="<?php echo esc_attr($opt_value); ?>"
                                             <?php echo $opt_checked; ?>
                                         />
                                         <label class="form-check-label" for="<?php echo esc_attr($field_id . '-' . $idx); ?>">
@@ -949,7 +953,7 @@ class CodeweberFormsRenderer {
                                         type="checkbox"
                                         id="<?php echo esc_attr($field_id . '-' . $idx); ?>"
                                         name="<?php echo esc_attr($field_name); ?>[]"
-                                        value="<?php echo esc_attr($option['value'] ?? ''); ?>"
+                                        value="<?php echo esc_attr($opt_value); ?>"
                                         <?php echo $opt_checked; ?>
                                     />
                                     <label class="form-check-label" for="<?php echo esc_attr($field_id . '-' . $idx); ?>">

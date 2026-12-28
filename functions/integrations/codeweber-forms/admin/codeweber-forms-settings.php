@@ -278,7 +278,7 @@ class CodeweberFormsSettings {
         $value = $this->get_option('default_subject', __('New Form Submission', 'codeweber'));
         echo '<input type="text" name="' . $this->option_name . '[default_subject]" value="' . esc_attr($value) . '" class="regular-text">';
         echo '<p class="description">' . __('Default subject line for form submission emails.', 'codeweber') . ' '
-            . esc_html__('Variables: {form_name}, {date}, {time}, {site_name} and any form field by its name, e.g. {phone}.', 'codeweber') . '</p>';
+            . esc_html__('Variables: {form_name}, {page_title}, {page_url}, {date}, {time}, {site_name} and any form field by its name, e.g. {phone}.', 'codeweber') . '</p>';
     }
     
     public function rate_limit_enabled_field() {
