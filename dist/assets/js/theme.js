@@ -467,7 +467,7 @@ var theme = {
   swiperSlider: function () {
     var carousel = document.querySelectorAll(".swiper-container");
     for (let i = 0; i < carousel.length; i++) {
-      var slider1 = carousel[i];
+      const slider1 = carousel[i];
       if (slider1.querySelector(".swiper.swiper-initialized")) continue;
       slider1.classList.add("swiper-container-" + i);
       var controls = document.createElement("div");
@@ -488,6 +488,13 @@ var theme = {
       var sliderEffect = slider1.getAttribute("data-effect")
         ? slider1.getAttribute("data-effect")
         : "slide";
+      // Swiper Grid (multi-row) — base rows + fill direction.
+      // Declared before the breakpoints below: they cascade from sliderRows.
+      var sliderRows = slider1.getAttribute("data-rows")
+        ? Number(slider1.getAttribute("data-rows"))
+        : 1;
+      var sliderFill =
+        slider1.getAttribute("data-fill") === "column" ? "column" : "row";
       if (slider1.getAttribute("data-items-auto") === "true") {
         var slidesPerViewInit = "auto";
         var breakpointsInit = null;
@@ -538,9 +545,12 @@ var theme = {
         var sliderRowsXxxl = slider1.getAttribute("data-rows-xxxl")
           ? Number(slider1.getAttribute("data-rows-xxxl"))
           : sliderRowsXxl; // 1921 - end
-        // Build a Swiper grid config for a given rows value (or undefined for single row)
+        // Build a Swiper grid config for a given rows value.
+        // Never return undefined: Swiper copies breakpoint params as-is, and
+        // `grid: undefined` makes the Grid module crash on params.grid.rows
+        // (slider never initializes, event gallery stays hidden).
         var gridFor = function (rows) {
-          return rows > 1 ? { rows: rows, fill: sliderFill } : undefined;
+          return { rows: rows > 1 ? rows : 1, fill: sliderFill };
         };
         var slidesPerViewInit = sliderItems;
         var breakpointsInit = {
@@ -592,12 +602,6 @@ var theme = {
         : 30;
       var sliderLoop = slider1.getAttribute("data-loop") === "true";
       var sliderCentered = slider1.getAttribute("data-centered") === "true";
-      // Swiper Grid (multi-row) — base rows + fill direction
-      var sliderRows = slider1.getAttribute("data-rows")
-        ? Number(slider1.getAttribute("data-rows"))
-        : 1;
-      var sliderFill =
-        slider1.getAttribute("data-fill") === "column" ? "column" : "row";
       let swiper = slider1.querySelector(".swiper:not(.swiper-thumbs)");
       let swiperTh = slider1.querySelector(".swiper-thumbs");
       let thumbsDirection = slider1.getAttribute("data-thumbs-direction") || "horizontal";
@@ -736,16 +740,15 @@ var theme = {
               } else {
                 mainImg.addEventListener("load", calcAndApply);
               }
+              // The listener lives here: calcAndApply is visible only inside syncThumbsHeight
+              var resizeTimer;
+              window.addEventListener("resize", function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(calcAndApply, 100);
+              });
             }
           };
           syncThumbsHeight();
-          var resizeTimer;
-          window.addEventListener("resize", function() {
-            if (swiperTh) {
-              clearTimeout(resizeTimer);
-              resizeTimer = setTimeout(calcAndApply, 100);
-            }
-          });
         }
         // Gallery skeleton: скрыть скелетон и показать swiper после загрузки первого изображения
         var firstSlideImg = swiper.querySelector(".swiper-slide img");
