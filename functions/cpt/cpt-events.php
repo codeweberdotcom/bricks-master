@@ -606,108 +606,141 @@ function codeweber_events_render_registration_metabox( \WP_Post $post ): void {
 }
 
 // ---------------------------------------------------------------------------
-// Metabox: Video
+// Metabox: Video (repeater)
 // ---------------------------------------------------------------------------
 
-function codeweber_events_render_video_metabox( \WP_Post $post ): void {
-	$video_type = get_post_meta( $post->ID, '_event_video_type', true ) ?: 'url';
-	$video_url  = get_post_meta( $post->ID, '_event_video_url', true );
-	$video_file = get_post_meta( $post->ID, '_event_video_file', true );
-	$file_url   = $video_file ? wp_get_attachment_url( (int) $video_file ) : '';
+/**
+ * Renders one row of the video repeater.
+ *
+ * @param int|string $index Row index, or the "__i__" placeholder of the JS row template.
+ * @param array      $row   Row data: title, type (url|upload), url, file.
+ */
+function codeweber_events_render_video_row( $index, array $row ): void {
+	$type     = ( $row['type'] ?? 'url' ) === 'upload' ? 'upload' : 'url';
+	$file_id  = (int) ( $row['file'] ?? 0 );
+	$file_url = $file_id ? wp_get_attachment_url( $file_id ) : '';
+	$name     = '_event_videos[' . $index . ']';
 	?>
-	<table class="form-table">
-		<tr>
-			<th><?php esc_html_e( 'Video Type', 'codeweber' ); ?></th>
-			<td>
-				<label style="margin-right:16px;">
-					<input type="radio" name="_event_video_type" value="url"
-						<?php checked( $video_type, 'url' ); ?>>
-					<?php esc_html_e( 'URL (YouTube / Vimeo / Rutube / VK)', 'codeweber' ); ?>
-				</label>
-				<label>
-					<input type="radio" name="_event_video_type" value="upload"
-						<?php checked( $video_type, 'upload' ); ?>>
-					<?php esc_html_e( 'Upload video file', 'codeweber' ); ?>
-				</label>
-			</td>
-		</tr>
-		<tr id="event-video-url-row" style="<?php echo $video_type === 'upload' ? 'display:none;' : ''; ?>">
-			<th><label for="_event_video_url"><?php esc_html_e( 'Video URL', 'codeweber' ); ?></label></th>
-			<td>
-				<input type="url" id="_event_video_url" name="_event_video_url"
-					value="<?php echo esc_attr( $video_url ); ?>" class="regular-text"
-					placeholder="https://www.youtube.com/watch?v=...">
-				<p class="description"><?php esc_html_e( 'Paste a YouTube, Vimeo, Rutube or VK Video URL.', 'codeweber' ); ?></p>
-			</td>
-		</tr>
-		<tr id="event-video-upload-row" style="<?php echo $video_type === 'url' ? 'display:none;' : ''; ?>">
-			<th><?php esc_html_e( 'Video File', 'codeweber' ); ?></th>
-			<td>
-				<input type="hidden" id="_event_video_file" name="_event_video_file"
-					value="<?php echo esc_attr( $video_file ); ?>">
-				<div id="event-video-preview" style="margin-bottom:8px;">
-					<?php if ( $file_url ) : ?>
-						<video src="<?php echo esc_url( $file_url ); ?>" style="max-width:300px;max-height:120px;" controls></video>
-					<?php endif; ?>
-				</div>
-				<button type="button" class="button" id="event-video-upload-btn">
-					<?php esc_html_e( $video_file ? 'Replace Video' : 'Upload Video', 'codeweber' ); ?>
-				</button>
-				<?php if ( $video_file ) : ?>
-					<button type="button" class="button button-link-delete" id="event-video-remove-btn" style="margin-left:8px;">
-						<?php esc_html_e( 'Remove', 'codeweber' ); ?>
-					</button>
+	<div class="event-video-row" style="border:1px solid #ddd;padding:12px;margin-bottom:10px;background:#fff;border-radius:4px;">
+		<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+			<strong class="event-video-handle" style="cursor:move;" title="<?php esc_attr_e( 'Drag to reorder', 'codeweber' ); ?>">
+				<span class="dashicons dashicons-move" style="vertical-align:text-bottom;"></span>
+				<?php esc_html_e( 'Video', 'codeweber' ); ?> #<span class="event-video-num"><?php echo is_int( $index ) ? (int) $index + 1 : ''; ?></span>
+			</strong>
+			<button type="button" class="button event-video-remove"><?php esc_html_e( 'Remove', 'codeweber' ); ?></button>
+		</div>
+		<p style="margin:0 0 10px;">
+			<label><strong><?php esc_html_e( 'Title', 'codeweber' ); ?>:</strong><br>
+				<input type="text" name="<?php echo esc_attr( $name ); ?>[title]" value="<?php echo esc_attr( $row['title'] ?? '' ); ?>" class="large-text">
+			</label>
+			<span class="description"><?php esc_html_e( 'Shown above the player. Optional.', 'codeweber' ); ?></span>
+		</p>
+		<p style="margin:0 0 10px;">
+			<label style="margin-right:16px;">
+				<input type="radio" class="event-video-type" name="<?php echo esc_attr( $name ); ?>[type]" value="url" <?php checked( $type, 'url' ); ?>>
+				<?php esc_html_e( 'URL (YouTube / Vimeo / Rutube / VK)', 'codeweber' ); ?>
+			</label>
+			<label>
+				<input type="radio" class="event-video-type" name="<?php echo esc_attr( $name ); ?>[type]" value="upload" <?php checked( $type, 'upload' ); ?>>
+				<?php esc_html_e( 'Upload video file', 'codeweber' ); ?>
+			</label>
+		</p>
+		<div class="event-video-url-field"<?php echo $type === 'upload' ? ' style="display:none;"' : ''; ?>>
+			<input type="url" name="<?php echo esc_attr( $name ); ?>[url]" value="<?php echo esc_attr( $row['url'] ?? '' ); ?>" class="large-text" placeholder="https://vkvideo.ru/video-...">
+			<p class="description"><?php esc_html_e( 'Paste a YouTube, Vimeo, Rutube or VK Video URL.', 'codeweber' ); ?></p>
+		</div>
+		<div class="event-video-file-field"<?php echo $type === 'url' ? ' style="display:none;"' : ''; ?>>
+			<input type="hidden" class="event-video-file-id" name="<?php echo esc_attr( $name ); ?>[file]" value="<?php echo $file_id ? esc_attr( (string) $file_id ) : ''; ?>">
+			<div class="event-video-preview" style="margin-bottom:8px;">
+				<?php if ( $file_url ) : ?>
+					<video src="<?php echo esc_url( $file_url ); ?>" style="max-width:300px;max-height:120px;" controls preload="metadata"></video>
 				<?php endif; ?>
-			</td>
-		</tr>
-	</table>
+			</div>
+			<button type="button" class="button event-video-select"><?php echo $file_id ? esc_html__( 'Replace Video', 'codeweber' ) : esc_html__( 'Upload Video', 'codeweber' ); ?></button>
+			<button type="button" class="button-link button-link-delete event-video-clear" style="margin-left:8px;<?php echo $file_id ? '' : 'display:none;'; ?>"><?php esc_html_e( 'Remove file', 'codeweber' ); ?></button>
+		</div>
+	</div>
+	<?php
+}
+
+function codeweber_events_render_video_metabox( \WP_Post $post ): void {
+	$rows = codeweber_events_get_video_rows( $post->ID );
+	?>
+	<p class="description" style="margin-top:0;"><?php esc_html_e( 'Videos are shown as players after the event text, before the gallery. Drag a row by its title to change the order.', 'codeweber' ); ?></p>
+	<input type="hidden" name="_event_videos_present" value="1">
+	<div id="event-videos-list">
+		<?php
+		foreach ( $rows as $i => $row ) {
+			codeweber_events_render_video_row( $i, $row );
+		}
+		?>
+	</div>
+	<button type="button" id="event-videos-add" class="button button-secondary" style="margin-top:4px;">
+		<?php esc_html_e( '+ Add Video', 'codeweber' ); ?>
+	</button>
+	<script type="text/html" id="event-video-row-template"><?php codeweber_events_render_video_row( '__i__', [] ); ?></script>
 	<script>
-	(function() {
-		var radios = document.querySelectorAll('input[name="_event_video_type"]');
-		var urlRow = document.getElementById('event-video-url-row');
-		var uploadRow = document.getElementById('event-video-upload-row');
-		radios.forEach(function(r) {
-			r.addEventListener('change', function() {
-				if (this.value === 'url') {
-					urlRow.style.display = '';
-					uploadRow.style.display = 'none';
-				} else {
-					urlRow.style.display = 'none';
-					uploadRow.style.display = '';
-				}
+	jQuery(function ($) {
+		var $list = $('#event-videos-list');
+		var tpl = document.getElementById('event-video-row-template').innerHTML;
+		var next = $list.children('.event-video-row').length;
+
+		function renumber() {
+			$list.children('.event-video-row').each(function (i) {
+				$(this).find('.event-video-num').text(i + 1);
 			});
+		}
+
+		$('#event-videos-add').on('click', function () {
+			$list.append(tpl.replace(/__i__/g, next++));
+			renumber();
 		});
 
-		var uploadBtn = document.getElementById('event-video-upload-btn');
-		if (uploadBtn) {
-			uploadBtn.addEventListener('click', function() {
-				var frame = wp.media({
-					title: '<?php echo esc_js( __( 'Select Video', 'codeweber' ) ); ?>',
-					button: { text: '<?php echo esc_js( __( 'Use this video', 'codeweber' ) ); ?>' },
-					library: { type: 'video' },
-					multiple: false
-				});
-				frame.on('select', function() {
-					var att = frame.state().get('selection').first().toJSON();
-					document.getElementById('_event_video_file').value = att.id;
-					var preview = document.getElementById('event-video-preview');
-					preview.innerHTML = '<video src="' + att.url + '" style="max-width:300px;max-height:120px;" controls></video>';
-					uploadBtn.textContent = '<?php echo esc_js( __( 'Replace Video', 'codeweber' ) ); ?>';
-				});
-				frame.open();
-			});
-		}
+		$list.on('click', '.event-video-remove', function () {
+			$(this).closest('.event-video-row').remove();
+			renumber();
+		});
 
-		var removeBtn = document.getElementById('event-video-remove-btn');
-		if (removeBtn) {
-			removeBtn.addEventListener('click', function() {
-				document.getElementById('_event_video_file').value = '';
-				document.getElementById('event-video-preview').innerHTML = '';
-				uploadBtn.textContent = '<?php echo esc_js( __( 'Upload Video', 'codeweber' ) ); ?>';
-				removeBtn.style.display = 'none';
+		$list.on('change', '.event-video-type', function () {
+			var $row = $(this).closest('.event-video-row');
+			var isUpload = this.value === 'upload';
+			$row.find('.event-video-url-field').toggle(!isUpload);
+			$row.find('.event-video-file-field').toggle(isUpload);
+		});
+
+		$list.on('click', '.event-video-select', function () {
+			var $btn = $(this);
+			var $row = $btn.closest('.event-video-row');
+			var frame = wp.media({
+				title: <?php echo wp_json_encode( __( 'Select Video', 'codeweber' ) ); ?>,
+				button: { text: <?php echo wp_json_encode( __( 'Use this video', 'codeweber' ) ); ?> },
+				library: { type: 'video' },
+				multiple: false
 			});
+			frame.on('select', function () {
+				var att = frame.state().get('selection').first().toJSON();
+				$row.find('.event-video-file-id').val(att.id);
+				$row.find('.event-video-preview').empty().append(
+					$('<video controls preload="metadata" style="max-width:300px;max-height:120px;"></video>').attr('src', att.url)
+				);
+				$btn.text(<?php echo wp_json_encode( __( 'Replace Video', 'codeweber' ) ); ?>);
+				$row.find('.event-video-clear').show();
+			});
+			frame.open();
+		});
+
+		$list.on('click', '.event-video-clear', function () {
+			var $row = $(this).closest('.event-video-row');
+			$row.find('.event-video-file-id').val('');
+			$row.find('.event-video-preview').empty();
+			$row.find('.event-video-select').text(<?php echo wp_json_encode( __( 'Upload Video', 'codeweber' ) ); ?>);
+			$(this).hide();
+		});
+
+		if ($.fn.sortable) {
+			$list.sortable({ items: '> .event-video-row', handle: '.event-video-handle', axis: 'y', update: renumber });
 		}
-	})();
+	});
 	</script>
 	<?php
 }
@@ -1049,8 +1082,6 @@ function codeweber_events_save_meta( int $post_id, \WP_Post $post ): void {
 		'_event_address',
 		'_event_organizer',
 		'_event_price',
-		'_event_video_url',
-		'_event_video_type',
 		'_event_latitude',
 		'_event_longitude',
 		'_event_yandex_address',
@@ -1075,7 +1106,24 @@ function codeweber_events_save_meta( int $post_id, \WP_Post $post ): void {
 		update_post_meta( $post_id, '_event_report_text', wp_kses_post( wp_unslash( $_POST['_event_report_text'] ) ) );
 	}
 
-	$int_fields = [ '_event_max_participants', '_event_fake_registered', '_event_video_file', '_event_zoom' ];
+	// Videos (repeater). Saved only when the Event Video meta box was on the form.
+	if ( isset( $_POST['_event_videos_present'] ) ) {
+		$_videos_raw = isset( $_POST['_event_videos'] ) && is_array( $_POST['_event_videos'] )
+			? wp_unslash( $_POST['_event_videos'] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitized below
+			: [];
+		$_videos = codeweber_events_sanitize_video_rows( $_videos_raw );
+		if ( $_videos ) {
+			update_post_meta( $post_id, '_event_videos', wp_slash( $_videos ) );
+		} else {
+			delete_post_meta( $post_id, '_event_videos' );
+		}
+		// The single video of older versions now lives in the list.
+		delete_post_meta( $post_id, '_event_video_type' );
+		delete_post_meta( $post_id, '_event_video_url' );
+		delete_post_meta( $post_id, '_event_video_file' );
+	}
+
+	$int_fields = [ '_event_max_participants', '_event_fake_registered', '_event_zoom' ];
 	foreach ( $int_fields as $field ) {
 		if ( isset( $_POST[ $field ] ) ) {
 			update_post_meta( $post_id, $field, absint( $_POST[ $field ] ) );
@@ -1253,34 +1301,161 @@ function codeweber_events_get_registration_count( int $event_id ): int {
 }
 
 // ---------------------------------------------------------------------------
+// Helpers: event videos
+// ---------------------------------------------------------------------------
+
+/**
+ * Cleans video repeater rows (unslashed input) and drops rows without a video.
+ *
+ * @param array $rows Raw rows: title, type (url|upload), url, file.
+ * @return array<int, array{title: string, type: string, url: string, file: int}>
+ */
+function codeweber_events_sanitize_video_rows( array $rows ): array {
+	$clean = [];
+	foreach ( $rows as $row ) {
+		if ( ! is_array( $row ) ) {
+			continue;
+		}
+		$type = ( $row['type'] ?? 'url' ) === 'upload' ? 'upload' : 'url';
+		$url  = $type === 'url' ? esc_url_raw( trim( (string) ( $row['url'] ?? '' ) ) ) : '';
+		$file = $type === 'upload' ? absint( $row['file'] ?? 0 ) : 0;
+		if ( $file && ! wp_attachment_is( 'video', $file ) ) {
+			$file = 0;
+		}
+		if ( $url === '' && ! $file ) {
+			continue;
+		}
+		$clean[] = [
+			'title' => sanitize_text_field( (string) ( $row['title'] ?? '' ) ),
+			'type'  => $type,
+			'url'   => $url,
+			'file'  => $file,
+		];
+	}
+	return $clean;
+}
+
+/**
+ * Video rows of an event in the order set in the Event Video meta box.
+ *
+ * Meta `_event_videos`. Events saved before the repeater keep one video in
+ * `_event_video_type` / `_event_video_url` / `_event_video_file`: it is returned
+ * as the only row and moves to `_event_videos` on the next save.
+ *
+ * @param int $event_id
+ * @return array<int, array{title: string, type: string, url: string, file: int}>
+ */
+function codeweber_events_get_video_rows( int $event_id ): array {
+	$rows = get_post_meta( $event_id, '_event_videos', true );
+	if ( is_array( $rows ) && $rows ) {
+		return codeweber_events_sanitize_video_rows( $rows );
+	}
+	return codeweber_events_sanitize_video_rows( [
+		[
+			'type' => get_post_meta( $event_id, '_event_video_type', true ) === 'upload' ? 'upload' : 'url',
+			'url'  => (string) get_post_meta( $event_id, '_event_video_url', true ),
+			'file' => (int) get_post_meta( $event_id, '_event_video_file', true ),
+		],
+	] );
+}
+
+/**
+ * Turns a video page URL into a player URL.
+ *
+ * VK Video (vk.com / vkvideo.ru, video and clip links, video_ext.php), Rutube,
+ * YouTube and Vimeo give an iframe player; a direct .mp4/.webm/.mov/.ogv link
+ * gives the HTML5 player; anything else stays a plain link.
+ *
+ * @param string $url
+ * @return array{provider: string, src: string}|null provider: vk|rutube|youtube|vimeo|file|link.
+ */
+function codeweber_events_parse_video_url( string $url ): ?array {
+	$url = trim( $url );
+	if ( $url === '' ) {
+		return null;
+	}
+	if ( preg_match( '#(?:youtube\.com/(?:watch\?(?:[^\#]*&)?v=|embed/|shorts/|live/)|youtu\.be/)([A-Za-z0-9_-]{11})#', $url, $m ) ) {
+		return [ 'provider' => 'youtube', 'src' => 'https://www.youtube.com/embed/' . $m[1] ];
+	}
+	if ( preg_match( '#vimeo\.com/(?:[^?\#]*/)?(\d+)(?:[/?\#]|$)#', $url, $m ) ) {
+		return [ 'provider' => 'vimeo', 'src' => 'https://player.vimeo.com/video/' . $m[1] ];
+	}
+	if ( preg_match( '#rutube\.ru/(?:video|play/embed|shorts)/([A-Za-z0-9]+)#', $url, $m ) ) {
+		return [ 'provider' => 'rutube', 'src' => 'https://rutube.ru/play/embed/' . $m[1] ];
+	}
+	if ( preg_match( '#^https?://(?:[a-z0-9-]+\.)?(?:vk\.com|vk\.ru|vkvideo\.ru)/video_ext\.php\?#i', $url ) ) {
+		return [ 'provider' => 'vk', 'src' => set_url_scheme( $url, 'https' ) ];
+	}
+	if ( preg_match( '#(?:vk\.com|vk\.ru|vkvideo\.ru)/\S*?(?:video|clip)(-?\d+)_(\d+)#i', $url, $m ) ) {
+		return [ 'provider' => 'vk', 'src' => 'https://vkvideo.ru/video_ext.php?oid=' . $m[1] . '&id=' . $m[2] . '&hd=2' ];
+	}
+	if ( preg_match( '#\.(?:mp4|m4v|webm|ogv|mov)(?:[?\#]|$)#i', $url ) ) {
+		return [ 'provider' => 'file', 'src' => $url ];
+	}
+	return [ 'provider' => 'link', 'src' => $url ];
+}
+
+/**
+ * Event videos ready for output on the single event page.
+ *
+ * @param int $event_id
+ * @return array<int, array{title: string, provider: string, src: string, poster: string}>
+ */
+function codeweber_events_get_videos( int $event_id ): array {
+	$videos = [];
+	foreach ( codeweber_events_get_video_rows( $event_id ) as $row ) {
+		if ( $row['type'] === 'upload' ) {
+			$src = wp_get_attachment_url( $row['file'] );
+			if ( ! $src ) {
+				continue;
+			}
+			$video = [
+				'provider' => 'file',
+				'src'      => $src,
+				'poster'   => (string) get_the_post_thumbnail_url( $row['file'], 'large' ),
+			];
+		} else {
+			$video = codeweber_events_parse_video_url( $row['url'] );
+			if ( ! $video ) {
+				continue;
+			}
+			$video['poster'] = '';
+		}
+		$video['title'] = $row['title'];
+		$videos[]       = $video;
+	}
+	return $videos;
+}
+
+// ---------------------------------------------------------------------------
 // Helper: video GLightbox markup
 // ---------------------------------------------------------------------------
 
 /**
- * Разбирает URL видео и возвращает данные для GLightbox.
+ * Первое видео мероприятия в виде данных для GLightbox.
+ *
+ * Оставлено для совместимости: страница мероприятия выводит все видео плеерами
+ * через codeweber_events_get_videos().
  *
  * @param int $event_id
  * @return array{href: string, type: string, inline_html: string}|null
  */
 function codeweber_events_get_video_glightbox( int $event_id ): ?array {
-	$video_type = get_post_meta( $event_id, '_event_video_type', true ) ?: 'url';
+	$rows = codeweber_events_get_video_rows( $event_id );
+	if ( ! $rows ) {
+		return null;
+	}
+	$first = $rows[0];
 
-	if ( $video_type === 'upload' ) {
-		$file_id = (int) get_post_meta( $event_id, '_event_video_file', true );
-		if ( ! $file_id ) {
-			return null;
-		}
-		$url = wp_get_attachment_url( $file_id );
+	if ( $first['type'] === 'upload' ) {
+		$url = wp_get_attachment_url( $first['file'] );
 		if ( ! $url ) {
 			return null;
 		}
 		return [ 'href' => $url, 'glightbox' => 'type: video', 'inline_html' => '' ];
 	}
 
-	$url = get_post_meta( $event_id, '_event_video_url', true );
-	if ( ! $url ) {
-		return null;
-	}
+	$url = $first['url'];
 
 	// YouTube — auto-detected by GLightbox from URL
 	if ( preg_match( '/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_\-]{11})/', $url ) ) {
@@ -1332,13 +1507,14 @@ function codeweber_events_get_video_glightbox( int $event_id ): ?array {
 }
 
 // ---------------------------------------------------------------------------
-// Admin: load wp.media for video metabox
+// Admin: wp.media and sortable for the video meta box
 // ---------------------------------------------------------------------------
 
 add_action( 'admin_enqueue_scripts', function (): void {
 	$screen = get_current_screen();
 	if ( $screen && $screen->post_type === 'events' ) {
 		wp_enqueue_media();
+		wp_enqueue_script( 'jquery-ui-sortable' );
 	}
 } );
 

@@ -11,7 +11,7 @@
 
 $event_id          = get_the_ID();
 $gallery_ids       = codeweber_get_event_gallery_ids( $event_id );
-$video             = codeweber_events_get_video_glightbox( $event_id );
+$videos            = codeweber_events_get_videos( $event_id );
 $report_text       = get_post_meta( $event_id, '_event_report_text', true );
 $date_end          = get_post_meta( $event_id, '_event_date_end', true );
 $is_ended          = $date_end && strtotime( $date_end ) < current_time( 'timestamp' );
@@ -36,6 +36,40 @@ $button_style      = class_exists( 'Codeweber_Options' ) ? Codeweber_Options::st
 		<?php the_content(); ?>
 	<?php endif; ?>
 </div>
+
+<?php // ---- Videos (after the text, before the gallery) ------ ?>
+<?php if ( ! empty( $videos ) ) : ?>
+	<div class="mt-8">
+		<h4 class="mb-4"><?php esc_html_e( 'Video', 'codeweber' ); ?></h4>
+		<div class="d-flex flex-column gap-8">
+			<?php foreach ( $videos as $_video ) : ?>
+			<div>
+				<?php if ( $_video['title'] !== '' ) : ?>
+					<h5 class="mb-3"><?php echo esc_html( $_video['title'] ); ?></h5>
+				<?php endif; ?>
+				<?php if ( $_video['provider'] === 'link' ) : ?>
+					<a href="<?php echo esc_url( $_video['src'] ); ?>" target="_blank" rel="noopener"
+						class="btn btn-outline-primary btn-icon btn-icon-start has-ripple<?php echo class_exists( 'Codeweber_Options' ) ? esc_attr( Codeweber_Options::style( 'button' ) ) : ' rounded-pill'; ?>">
+						<i class="uil uil-play-circle"></i>
+						<?php esc_html_e( 'Watch video', 'codeweber' ); ?>
+					</a>
+				<?php else : ?>
+					<div class="ratio ratio-16x9 overflow-hidden<?php echo $card_radius ? ' ' . esc_attr( $card_radius ) : ' rounded'; ?>">
+						<?php if ( $_video['provider'] === 'file' ) : ?>
+							<video src="<?php echo esc_url( $_video['src'] ); ?>"<?php echo $_video['poster'] ? ' poster="' . esc_url( $_video['poster'] ) . '"' : ''; ?> class="bg-dark" controls playsinline preload="metadata"></video>
+						<?php else : ?>
+							<iframe src="<?php echo esc_url( $_video['src'] ); ?>"
+								title="<?php echo esc_attr( $_video['title'] !== '' ? $_video['title'] : get_the_title() ); ?>"
+								allow="autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write; screen-wake-lock"
+								allowfullscreen loading="lazy"></iframe>
+						<?php endif; ?>
+					</div>
+				<?php endif; ?>
+			</div>
+			<?php endforeach; ?>
+		</div>
+	</div>
+<?php endif; ?>
 
 <?php // ---- Gallery ------------------------------------------ ?>
 <?php if ( ! empty( $gallery_ids ) ) : ?>
@@ -80,21 +114,6 @@ $button_style      = class_exists( 'Codeweber_Options' ) ? Codeweber_Options::st
 			<!-- /.swiper -->
 		</div>
 		<!-- /.swiper-container -->
-	</div>
-<?php endif; ?>
-
-<?php // ---- Video -------------------------------------------- ?>
-<?php if ( $video ) :
-	if ( $video['inline_html'] ) echo $video['inline_html'];
-?>
-	<div class="mt-8">
-		<h4 class="mb-4"><?php esc_html_e( 'Video', 'codeweber' ); ?></h4>
-		<a href="<?php echo esc_url( $video['href'] ); ?>"
-			data-glightbox="<?php echo esc_attr( $video['glightbox'] ); ?>"
-			class="btn btn-outline-primary btn-icon btn-icon-start has-ripple<?php echo class_exists( 'Codeweber_Options' ) ? esc_attr( Codeweber_Options::style( 'button' ) ) : ' rounded-pill'; ?>">
-			<i class="uil uil-play-circle"></i>
-			<?php esc_html_e( 'Watch video', 'codeweber' ); ?>
-		</a>
 	</div>
 <?php endif; ?>
 

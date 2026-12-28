@@ -21880,3 +21880,19 @@ msgstr "Страница:"
 #: functions/integrations/codeweber-forms/admin/codeweber-forms-email-templates.php
 msgid "Page title with a link to it"
 msgstr "Заголовок страницы со ссылкой на неё"
+
+#: functions/cpt/cpt-events.php
+msgid "Drag to reorder"
+msgstr "Перетащите, чтобы изменить порядок"
+
+#: functions/cpt/cpt-events.php
+msgid "Shown above the player. Optional."
+msgstr "Выводится над плеером. Необязательно."
+
+#: functions/cpt/cpt-events.php
+msgid "Videos are shown as players after the event text, before the gallery. Drag a row by its title to change the order."
+msgstr "Видео выводятся плеерами после текста мероприятия, перед галереей. Чтобы изменить порядок, перетащите строку за заголовок."
+
+#: functions/cpt/cpt-events.php
+msgid "+ Add Video"
+msgstr "+ Добавить видео"

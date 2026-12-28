@@ -617,15 +617,15 @@ echo do_shortcode('[price_packages columns="3"]');
 | `_event_registration_enabled` | bool | Включить встроенную форму |
 | `_event_max_participants` | int | Максимальное число мест (0 = без ограничений) |
 | `_event_registration_url` | url | Внешняя ссылка регистрации |
-| `_event_video_type` | select: url/upload | Тип видео |
-| `_event_video_url` | url | Ссылка на видео (YouTube/Vimeo/Rutube/VK) |
-| `_event_video_file` | attachment ID | Загруженный видеофайл |
+| `_event_videos` | array | Видео (повторитель): `{title, type: url/upload, url, file}`; старые `_event_video_type/_url/_file` переносятся сюда при сохранении |
 | `_event_gallery` | int[] | Галерея (attachment IDs, FilePond + SortableJS) |
 
 **Helper functions:**
 - `codeweber_events_get_registration_status($event_id)` — статус регистрации + label + show_form
 - `codeweber_events_get_registration_count($event_id)` — кол-во заявок
-- `codeweber_events_get_video_glightbox($event_id)` — данные для GLightbox
+- `codeweber_events_get_videos($event_id)` — видео для вывода плеерами (`title`, `provider`, `src`, `poster`)
+- `codeweber_events_get_video_rows($event_id)` / `codeweber_events_parse_video_url($url)` — строки повторителя / URL плеера по ссылке
+- `codeweber_events_get_video_glightbox($event_id)` — первое видео для GLightbox (совместимость)
 - `codeweber_get_event_gallery_ids($event_id)` — IDs галереи в порядке
 
 **REST endpoints (codeweber/v1):**

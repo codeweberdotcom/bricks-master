@@ -97,15 +97,14 @@ archive-events.php                                  # Диспетчер: sideba
 
 | Ключ | Тип | Описание |
 |------|-----|---------|
-| `_event_video_type` | select | `youtube`, `vimeo`, `file` |
-| `_event_video_url` | url | URL видео (YouTube/Vimeo) |
-| `_event_video_file` | attachment ID | Видеофайл (для type=file) |
+| `_event_videos` | array | Повторитель видео: строки `{title, type: url\|upload, url, file}` в порядке из метабокса |
+| `_event_video_type` / `_event_video_url` / `_event_video_file` | — | Одиночное видео старых версий. Читается как единственная строка повторителя, при сохранении мероприятия переносится в `_event_videos` и удаляется |
 
 ### Отчёт (после события)
 
 | Ключ | Тип | Описание |
 |------|-----|---------|
-| `_event_report_text` | wp_editor | Замещает основной контент после окончания события. Выводится через `wp_kses_post` — iframe (видео VK/Rutube/YouTube) вырезаются. Отчёт с видео писать в основном контенте (блок «Видео»), а поле отчёта оставлять пустым |
+| `_event_report_text` | wp_editor | Замещает основной контент после окончания события. Выводится через `wp_kses_post` — iframe (видео VK/Rutube/YouTube) вырезаются. Видео добавлять в метабокс «Видео мероприятия»: они выводятся плеерами и под отчётом |
 
 ### Карта
 
@@ -316,8 +315,8 @@ Event, Name, Email, Phone, Seats, Message, Consents (с версией доку�
 ├── .col-lg-8  (основной контент)
 │   ├── Featured image (только если sidebar_disable_image)
 │   ├── Контент (или report_text если событие завершено)
+│   ├── Видео (плееры 16:9, повторитель `_event_videos`)
 │   ├── Галерея (Swiper с thumbs)
-│   ├── Видео (glightbox)
 │   └── Кнопка «Поделиться»
 └── .col-lg-4  (sticky сайдбар)
     ├── .card (основная карточка)
@@ -462,18 +461,19 @@ $content_class    = ( $sidebar_position === 'none' ) ? 'col-12 ...' : 'col-xl-8 
 
 ## Видео
 
-Хранится в `_event_video_type` + `_event_video_url` / `_event_video_file`.
+**Admin:** метабокс «Видео мероприятия» — повторитель. Строка: подпись (необязательно), источник — ссылка (VK Video, Rutube, YouTube, Vimeo) или файл из медиатеки (`wp.media`). Кнопки «+ Добавить видео» / «Удалить», порядок — перетаскиванием строки за заголовок (`jquery-ui-sortable` из ядра WP). Шаблон новой строки — `<script type="text/html" id="event-video-row-template">` с плейсхолдером `__i__`.
 
-Функция `codeweber_events_get_video_glightbox($event_id)` возвращает:
-```php
-[
-  'href'        => '...',      // URL для glightbox
-  'glightbox'   => '...',      // data-glightbox атрибут
-  'inline_html' => '...',      // embed-код для file-видео (null для URL)
-]
-```
+**Хранение:** `_event_videos` — массив `{title, type: url|upload, url, file}`. Сохраняется только при наличии скрытого поля `_event_videos_present` (форма с метабоксом); пустой список удаляет мету. Старые `_event_video_type/_url/_file` читаются как одна строка и удаляются при сохранении.
 
-На frontend: кнопка с `data-glightbox` → открывает видео в lightbox.
+**Frontend** (`templates/singles/events/default.php`): после текста (или отчёта), перед галереей — заголовок «Видео» и плееры друг под другом (`.d-flex.flex-column.gap-8`): подпись `h5`, плеер `.ratio.ratio-16x9` со скруглением `card-radius`. VK/Rutube/YouTube/Vimeo — `iframe loading="lazy"`, файл — `<video controls preload="metadata">` (постер — миниатюра вложения), нераспознанная ссылка — кнопка «Смотреть видео».
+
+| Функция | Что возвращает |
+|---------|----------------|
+| `codeweber_events_get_video_rows($event_id)` | Строки повторителя (с fallback на старое одиночное видео) |
+| `codeweber_events_sanitize_video_rows($rows)` | Очистка строк (unslashed); строки без ссылки/видеофайла отбрасываются, `javascript:` и не-видео вложения — тоже |
+| `codeweber_events_parse_video_url($url)` | `{provider: vk\|rutube\|youtube\|vimeo\|file\|link, src}` — URL плеера. VK: `vk.com`/`vkvideo.ru`, `video`/`clip`, `?z=video…`, `video_ext.php` как есть → `vkvideo.ru/video_ext.php?oid=…&id=…&hd=2` |
+| `codeweber_events_get_videos($event_id)` | Готовые к выводу видео: `{title, provider, src, poster}` |
+| `codeweber_events_get_video_glightbox($event_id)` | Совместимость: первое видео как данные для GLightbox (`href`, `glightbox`, `inline_html`). Шаблон мероприятия его больше не использует |
 
 ---
 
