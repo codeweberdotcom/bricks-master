@@ -37,7 +37,7 @@ archive-events.php                                  # Диспетчер: sideba
 | Has archive | `events` |
 | Rewrite slug | `events` |
 | Поддержка | title, editor, thumbnail, excerpt, comments, author |
-| Gutenberg | **включён**: контент мероприятия собирается блоками, поля — в метабоксах в нижней панели «Мета-боксы» (в WP 6.7+ свёрнута, её нужно развернуть). Метабоксы, включая `wp_editor()` отчёта, сохраняются через слой совместимости WP. Вернуть классический редактор: `add_filter( 'codeweber_events_use_block_editor', '__return_false' );` |
+| Gutenberg | **отключён** (classic editor + `wp_editor()`) |
 | Показан в REST | да |
 | Menu position | 5 (после Posts) |
 | Menu icon | `dashicons-calendar-alt` |
