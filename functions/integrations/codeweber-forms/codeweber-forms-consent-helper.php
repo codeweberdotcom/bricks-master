@@ -109,8 +109,34 @@ function codeweber_forms_find_revision_by_version($document_id, $version) {
     if ($target_revision) {
         return $target_revision->ID;
     }
-    
+
     return false;
+}
+
+/**
+ * Make sure the current text of a document is stored as a revision.
+ *
+ * WordPress creates revisions only when a post is updated, so a document
+ * created by a script or an import and never edited has none. Without it the
+ * text a user consented to is lost on the first edit.
+ *
+ * @param int $document_id Document ID.
+ * @return int|false Revision ID of the current text, or false.
+ */
+function codeweber_forms_ensure_document_revision($document_id) {
+    $document_id = intval($document_id);
+    $doc = get_post($document_id);
+    if (!$doc || !post_type_supports($doc->post_type, 'revisions') || !wp_revisions_enabled($doc)) {
+        return false;
+    }
+
+    $revision_id = wp_save_post_revision($document_id);
+    if ($revision_id && !is_wp_error($revision_id)) {
+        return (int) $revision_id;
+    }
+
+    // Текст не менялся с последней ревизии — она и есть текущая редакция
+    return codeweber_forms_find_revision_by_version($document_id, $doc->post_modified);
 }
 
 /**

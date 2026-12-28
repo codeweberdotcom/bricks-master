@@ -570,6 +570,16 @@ The block editor shows the available variables under «Тема письма», 
 
 **Sender (SMTP gotcha).** With theme SMTP on, `send_via_smtp()` uses the form's `senderEmail` as From, falling back to Redux `smtp_from_email` only if empty — and `senderEmail` itself falls back to `default_sender_email` → `admin_email`. Many SMTP providers (e.g. Beget: `550 You can send from only local domains and existing mailboxes`) reject a From that is not a mailbox of the SMTP account. Set «Email отправителя по умолчанию» to the SMTP mailbox.
 
+### Consent records and document revisions
+
+After every submission `codeweber_form_after_saved` → `codeweber_forms_save_consents_on_submit()` (`codeweber-forms-user-consents.php`):
+
+1. **User.** `codeweber_forms_get_or_create_user()`: with a valid `email` field the user is found/created by that email; without it — by a phone-based email `<digits of phone>@<site domain>` (`codeweber_forms_get_site_domain()`, `www.` stripped), e.g. `79490000004@donstrax.ru`. Role `subscriber`, meta `first_name` (field `name`), `phone` (digits only). A repeat submission with the same phone reuses the user.
+2. **Consents.** `codeweber_forms_save_user_consents()` appends a record to user meta `_codeweber_user_consents` (list): `['consents' => [doc_id => ['value', 'document_id', 'document_version', 'document_version_timestamp', 'document_revision_id', 'revoked_at', 'revoked_at_gmt']], 'context' => ['form_id', 'form_name', 'submission_id', 'ip_address', 'user_agent', 'timestamp', 'timestamp_gmt']]`.
+3. **Revision of the consented text.** `document_revision_id` comes from `codeweber_forms_find_revision_by_version()` (`codeweber-forms-consent-helper.php`): a revision whose `post_modified` equals the version (±1 s), otherwise the closest earlier one. The email «Согласия» row links to `wp-admin/revision.php?revision=<id>` when there is one, else to the document permalink.
+
+**Gotcha — documents without revisions.** WordPress saves a revision only when a post is *updated*, so a document created by a script/import (`wp_insert_post`) and never edited has none; on its first edit the revision stores the *new* text and the consented text is lost. Therefore, when no revision is found and the consented version equals the document's current `post_modified`, `codeweber_forms_save_user_consents()` calls `codeweber_forms_ensure_document_revision()` (`wp_save_post_revision()`; if the text has not changed since the last revision, that revision is returned) and records its ID. A consent to an outdated version (document changed after the page was loaded) never gets a revision of the newer text. For documents created by scripts, also save a revision right away (`wp_save_post_revision( $id )`) so the history starts from the first published text.
+
 ### Security Settings
 
 ```php

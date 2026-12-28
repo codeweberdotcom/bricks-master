@@ -246,6 +246,14 @@ function codeweber_forms_save_user_consents($user_id, $consents, $context = []) 
         if (function_exists('codeweber_forms_find_revision_by_version')) {
             $document_revision_id = codeweber_forms_find_revision_by_version($doc_id, $document_version);
         }
+
+        // Ревизии нет, а человек согласился с текущей редакцией документа (например, документ
+        // создан скриптом и ни разу не обновлялся) — сохраняем ревизию текущего текста
+        $consented_ts = is_numeric($document_version) ? (int) $document_version : strtotime((string) $document_version);
+        if (!$document_revision_id && $consented_ts && abs(strtotime($doc->post_modified) - $consented_ts) <= 1
+            && function_exists('codeweber_forms_ensure_document_revision')) {
+            $document_revision_id = codeweber_forms_ensure_document_revision($doc_id);
+        }
         
         // Build consent record
         $processed_consents[$doc_id] = [
