@@ -440,6 +440,23 @@ add_filter( 'codeweber_schema_graph', function ( array $graph ): array {
 
 ---
 
+### Events Editor
+
+**Hook:** `codeweber_events_use_block_editor`
+
+**File:** `functions/cpt/cpt-events.php`
+
+**Purpose:** Choose the editor for the `events` post type. Default `true` — block editor (content from blocks, event fields in meta boxes below it). Return `false` to switch back to the classic editor.
+
+**Example:** Classic editor for events on one site (child theme)
+```php
+add_filter( 'codeweber_events_use_block_editor', '__return_false' );
+```
+
+**Documentation:** `doc_claude/integrations/EVENTS.md`
+
+---
+
 ## Actions
 
 ### Forms: Lifecycle Hooks

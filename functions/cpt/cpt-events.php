@@ -242,9 +242,14 @@ function codeweber_events_render_office_metabox( \WP_Post $post ): void {
 	<?php
 }
 
-// Disable Gutenberg for events — traditional metaboxes + wp_editor() require classic editor.
+// Events use the block editor: content is built from blocks, the event fields stay in
+// the meta boxes below the editor (saved by WordPress's meta box compatibility layer).
+// Return false from `codeweber_events_use_block_editor` to switch back to the classic editor.
 add_filter( 'use_block_editor_for_post_type', function ( bool $enabled, string $post_type ): bool {
-	return $post_type === 'events' ? false : $enabled;
+	if ( $post_type !== 'events' ) {
+		return $enabled;
+	}
+	return (bool) apply_filters( 'codeweber_events_use_block_editor', true );
 }, 10, 2 );
 
 // ---------------------------------------------------------------------------
