@@ -44,7 +44,7 @@ $salary   = !empty($vacancy_data['salary']) ? $vacancy_data['salary'] : '';
                 </span>
             <?php endif; ?>
             <?php if ($location) : ?>
-                <span class="col-7 col-md-3 col-lg-2 text-body d-flex align-items-center text-nowrap">
+                <span class="col-7 col-md-3 col-lg-2 text-body d-flex align-items-center">
                     <i class="uil uil-location-arrow me-1 flex-shrink-0"></i>
                     <?php echo esc_html($location); ?>
                 </span>
