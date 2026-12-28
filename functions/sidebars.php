@@ -958,7 +958,16 @@ function codeweber_sidebar_widget_events($sidebar_id) {
     <div class="widget">
     <div class="card mt-4<?php echo $card_radius ? ' ' . esc_attr( $card_radius ) : ''; ?>">
         <div class="card-body">
-            <?php $nonce = wp_create_nonce( 'codeweber_event_register' ); ?>
+            <?php
+            $nonce = wp_create_nonce( 'codeweber_event_register' );
+            // Field settings from event meta — same defaults as the modal form
+            // (Codeweber_Forms_Default_Forms::get_default_event_registration_form_html).
+            $reg_email_required = get_post_meta( $event_id, '_event_reg_email_required', true ) !== '0';
+            $reg_phone_required = get_post_meta( $event_id, '_event_reg_phone_required', true ) === '1';
+            $reg_show_comment   = get_post_meta( $event_id, '_event_reg_show_comment', true ) !== '0';
+            $reg_show_seats     = get_post_meta( $event_id, '_event_reg_show_seats', true ) === '1';
+            $reg_consents       = get_post_meta( $event_id, '_event_reg_consents', true );
+            ?>
             <div class="event-registration-wrap">
                 <h3 class="mb-4 <?php echo esc_attr( $widget_h ); ?>"><?php echo esc_html( __( ! empty( $reg_form_title ) ? $reg_form_title : 'Register', 'codeweber' ) ); ?></h3>
                 <form class="event-registration-form needs-validation"
@@ -978,29 +987,63 @@ function codeweber_sidebar_widget_events($sidebar_id) {
                         <div class="invalid-feedback"><?php esc_html_e( 'Please enter your name.', 'codeweber' ); ?></div>
                     </div>
 
+                    <?php $reg_email_label = $reg_email_required ? __( 'Email *', 'codeweber' ) : __( 'Email', 'codeweber' ); ?>
                     <div class="form-floating mb-3">
                         <input type="email" name="reg_email" id="event-reg-email-<?php echo esc_attr( $event_id ); ?>"
                             class="form-control<?php echo esc_attr( $form_radius ); ?>"
-                            placeholder="<?php esc_attr_e( 'Email *', 'codeweber' ); ?>"
-                            required>
-                        <label for="event-reg-email-<?php echo esc_attr( $event_id ); ?>"><?php esc_html_e( 'Email *', 'codeweber' ); ?></label>
+                            placeholder="<?php echo esc_attr( $reg_email_label ); ?>"
+                            <?php echo $reg_email_required ? 'required' : ''; ?>>
+                        <label for="event-reg-email-<?php echo esc_attr( $event_id ); ?>"><?php echo esc_html( $reg_email_label ); ?></label>
                         <div class="invalid-feedback"><?php esc_html_e( 'Please enter a valid email.', 'codeweber' ); ?></div>
                     </div>
 
+                    <?php $reg_phone_label = $reg_phone_required ? __( 'Phone *', 'codeweber' ) : __( 'Phone', 'codeweber' ); ?>
                     <div class="form-floating mb-3">
                         <input type="tel" name="reg_phone" id="event-reg-phone-<?php echo esc_attr( $event_id ); ?>"
                             class="form-control<?php echo esc_attr( $form_radius ); ?>"
-                            placeholder="<?php esc_attr_e( 'Phone', 'codeweber' ); ?>"
-                            <?php if ( ! empty( $phone_mask ) ) : ?>data-mask="<?php echo esc_attr( $phone_mask ); ?>"<?php endif; ?>>
-                        <label for="event-reg-phone-<?php echo esc_attr( $event_id ); ?>"><?php esc_html_e( 'Phone', 'codeweber' ); ?></label>
+                            placeholder="<?php echo esc_attr( $reg_phone_label ); ?>"
+                            <?php if ( ! empty( $phone_mask ) ) : ?>data-mask="<?php echo esc_attr( $phone_mask ); ?>"<?php endif; ?>
+                            <?php echo $reg_phone_required ? 'required' : ''; ?>>
+                        <label for="event-reg-phone-<?php echo esc_attr( $event_id ); ?>"><?php echo esc_html( $reg_phone_label ); ?></label>
+                        <?php if ( $reg_phone_required ) : ?>
+                        <div class="invalid-feedback"><?php esc_html_e( 'Please enter your phone number.', 'codeweber' ); ?></div>
+                        <?php endif; ?>
                     </div>
 
+                    <?php if ( $reg_show_seats ) : ?>
+                    <div class="form-floating mb-3">
+                        <input type="number" name="reg_seats" id="event-reg-seats-<?php echo esc_attr( $event_id ); ?>"
+                            class="form-control<?php echo esc_attr( $form_radius ); ?>"
+                            placeholder="<?php esc_attr_e( 'Number of seats', 'codeweber' ); ?>"
+                            min="1" value="1">
+                        <label for="event-reg-seats-<?php echo esc_attr( $event_id ); ?>"><?php esc_html_e( 'Number of seats', 'codeweber' ); ?></label>
+                    </div>
+                    <?php endif; ?>
+
+                    <?php if ( $reg_show_comment ) : ?>
                     <div class="form-floating mb-4">
                         <textarea name="reg_message" id="event-reg-message-<?php echo esc_attr( $event_id ); ?>"
                             class="form-control<?php echo esc_attr( $form_radius ); ?>" rows="3" style="height:100px"
                             placeholder="<?php esc_attr_e( 'Comment (optional)', 'codeweber' ); ?>"></textarea>
                         <label for="event-reg-message-<?php echo esc_attr( $event_id ); ?>"><?php esc_html_e( 'Comment (optional)', 'codeweber' ); ?></label>
                     </div>
+                    <?php endif; ?>
+
+                    <?php
+                    // Consent checkboxes — rendered like in the modal form, collected by event-registration-form.js
+                    if ( is_array( $reg_consents ) && ! empty( $reg_consents ) && function_exists( 'codeweber_forms_render_consent_checkbox' ) ) {
+                        $reg_consent_html = '';
+                        foreach ( $reg_consents as $reg_consent ) {
+                            if ( empty( $reg_consent['document_id'] ) || empty( $reg_consent['label'] ) ) {
+                                continue;
+                            }
+                            $reg_consent_html .= codeweber_forms_render_consent_checkbox( $reg_consent, 'reg_consent', 0 );
+                        }
+                        if ( $reg_consent_html ) {
+                            echo '<div class="mb-3">' . $reg_consent_html . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built by codeweber_forms_render_consent_checkbox() with escaping inside
+                        }
+                    }
+                    ?>
 
                     <div class="event-reg-form-messages mb-3"></div>
 

@@ -140,7 +140,15 @@
 				seats:    parseInt(formData.get('reg_seats') || '1', 10),
 				nonce:    formData.get('event_reg_nonce') || restNonce,
 				honeypot: formData.get('event_reg_honeypot') || '',
+				consents: {},
 			};
+
+			// Consent checkboxes (reg_consent_{document_id}) — same format as the modal form handler
+			form.querySelectorAll('input[name^="reg_consent_"]').forEach(function (cb) {
+				if (cb.checked) {
+					payload.consents[cb.name.replace('reg_consent_', '')] = '1';
+				}
+			});
 
 			fetch(restUrl, {
 				method:  'POST',

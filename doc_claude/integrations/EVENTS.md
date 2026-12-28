@@ -499,6 +499,8 @@ $content_class    = ( $sidebar_position === 'none' ) ? 'col-12 ...' : 'col-xl-8 
 - Auto-label fetch через AJAX `codeweber_forms_get_default_label` (при добавлении нового consent в admin)
 - При регистрации сохраняются в `_reg_consents` поста `event_registrations` и в user_meta
 - В `form-submit-universal.js` поля `reg_consent_{document_id}` собираются в объект `eventConsents` и передаются в `data.consents`
+- Inline-форма в сайдбаре (`functions/sidebars.php`, `enabled=1`) выводит те же чекбоксы через `codeweber_forms_render_consent_checkbox( $consent, 'reg_consent', 0 )`, а `src/assets/js/event-registration-form.js` собирает отмеченные `reg_consent_*` в `payload.consents`. Без этого REST API отклоняет регистрацию при обязательном согласии.
+- Inline-форма учитывает те же настройки полей, что и модальная: `_event_reg_email_required` (по умолчанию обязателен), `_event_reg_phone_required`, `_event_reg_show_seats`, `_event_reg_show_comment` (по умолчанию показан).
 
 ---
 
