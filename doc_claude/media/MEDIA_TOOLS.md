@@ -10,7 +10,7 @@
 
 | Файл | Назначение |
 |------|-----------|
-| `functions/images.php` | Регистрация размеров, фильтрация по CPT, безопасное удаление |
+| `functions/images.php` | Регистрация размеров, фильтрация по CPT, безопасное удаление, загрузка SVG и их размеры |
 | `functions/admin/media-regenerate.php` | AJAX-обработчики регенерации, удаления потерянных, получения лога |
 | `redux-framework/sample/sections/codeweber/media.php` | Redux-секция "Медиа" с полным UI |
 
@@ -61,6 +61,26 @@
 `codeweber_filter_attachment_sizes_by_post_type()` (хук `wp_generate_attachment_metadata`) оставляет для всех CPT единый универсальный набор (`default`) и отдельный расширенный для `product` (добавляет `woocommerce_*`). Привязки размеров к конкретным CPT больше нет — любой шаблон любого CPT может использовать любой `cw_*`-размер.
 
 **Защита от коллизий имён файлов:** алиасы `codeweber_extralarge`/`codeweber_staff` генерируют те же файлы, что и `cw_wide_4x3_xl`/`cw_square_md`. Фильтр проверяет `$protected_files` перед удалением, чтобы один slug из пары не уничтожил файл второго.
+
+---
+
+## SVG: размеры в метаданных
+
+Тема разрешает загрузку SVG/SVGZ (`codeweber_svg_upload`, `codeweber_svg_mimetype` в `functions/images.php`). WordPress не пишет `width`/`height` в `_wp_attachment_metadata` для SVG, и это ломает плагины, которые читают «сырые» метаданные.
+
+**Симптом:** при активном Rank Math на страницах `PHP Warning: Undefined array key "width"/"height"` в `seo-by-rank-math/includes/modules/schema/class-jsonld.php` (`add_prop_image`), если логотип в Rank Math (`titles.knowledgegraph_logo_id`) — SVG. Rank Math вызывает `wp_get_attachment_metadata( $id, true )` (unfiltered), поэтому фильтр `wp_get_attachment_metadata` в `functions/integrations/yoast_rankmath.php` (подставляет 0) его не спасает. Предупреждения видны посетителям, если на хостинге включён `display_errors` (даже при `WP_DEBUG=false`).
+
+**Решение в теме** (`functions/images.php`, раздел SVG):
+
+| Функция | Хук | Что делает |
+|---------|-----|-----------|
+| `codeweber_svg_get_dimensions( $file )` | — | Читает первые 8 КБ файла (SVGZ — распаковка `gzdecode`, до 5 МБ), разбирает корневой `<svg>` регулярками (без XML-парсера → нет XXE). Приоритет: `width`/`height` в px или без единиц → иначе `viewBox`. Проценты, em, mm игнорируются. Возвращает `[w, h]` или `null` |
+| `codeweber_svg_fill_metadata( $metadata, $id )` | `wp_generate_attachment_metadata`, **15** | Для `image/svg+xml` дописывает `width`/`height`, если их нет. Приоритет 15 — до S3 Storage (20), пока файл ещё локально |
+| `codeweber_svg_backfill_dimensions()` | `admin_init` | Разово (опция `codeweber_svg_dims_backfilled`) дописывает размеры уже загруженным SVG. Только для пользователя с `upload_files`. Пишет `update_post_meta` напрямую, без `wp_update_attachment_metadata`, чтобы не ставить повторную выгрузку в S3. Файлы, которых нет локально, пропускаются |
+
+**Побочный эффект:** `wp_get_attachment_image()` для SVG теперь выводит атрибуты `width`/`height` (как для PNG/JPG). Картинки внутри сохранённых блоков Gutenberg не меняются — их HTML хранится в контенте.
+
+**Повторить заполнение:** `wp option delete codeweber_svg_dims_backfilled` и зайти в админку.
 
 ---
 

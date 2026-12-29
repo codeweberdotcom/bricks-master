@@ -390,3 +390,134 @@ function codeweber_svg_mimetype($data = null, $file = null, $filename = null, $m
 	return $data;
 }
 add_filter('wp_check_filetype_and_ext', 'codeweber_svg_mimetype', 10, 4);
+
+
+/**
+ * Читает собственные размеры SVG-файла (ширину и высоту).
+ *
+ * WordPress не хранит width/height в метаданных SVG, а SEO-плагины
+ * (Rank Math — логотип в разметке) читают «сырые» метаданные через
+ * wp_get_attachment_metadata( $id, true ) в обход фильтров и получают
+ * PHP Warning «Undefined array key width/height».
+ *
+ * Корневой тег <svg> разбирается регулярными выражениями, без XML-парсера
+ * (нет риска XXE). Приоритет: атрибуты width/height в px или без единиц,
+ * иначе — размеры из viewBox. Проценты, em, mm и т.п. игнорируются.
+ *
+ * @param string $file Абсолютный путь к SVG/SVGZ-файлу.
+ * @return int[]|null [ширина, высота] или null, если размеры не определить.
+ */
+function codeweber_svg_get_dimensions($file)
+{
+	if (!is_string($file) || $file === '' || !is_readable($file)) {
+		return null;
+	}
+
+	if (strtolower(pathinfo($file, PATHINFO_EXTENSION)) === 'svgz') {
+		if (filesize($file) > 5 * MB_IN_BYTES || !function_exists('gzdecode')) {
+			return null;
+		}
+		$data = @gzdecode((string) file_get_contents($file));
+		$data = is_string($data) ? substr($data, 0, 8192) : '';
+	} else {
+		$data = (string) file_get_contents($file, false, null, 0, 8192);
+	}
+
+	if (!preg_match('/<svg\b[^>]*>/is', $data, $tag)) {
+		return null;
+	}
+	$tag = $tag[0];
+
+	$width  = 0.0;
+	$height = 0.0;
+	if (
+		preg_match('/\swidth\s*=\s*["\']\s*([0-9]*\.?[0-9]+)\s*(?:px)?\s*["\']/i', $tag, $w)
+		&& preg_match('/\sheight\s*=\s*["\']\s*([0-9]*\.?[0-9]+)\s*(?:px)?\s*["\']/i', $tag, $h)
+	) {
+		$width  = (float) $w[1];
+		$height = (float) $h[1];
+	}
+
+	if (($width <= 0 || $height <= 0)
+		&& preg_match('/\sviewBox\s*=\s*["\']\s*[-+]?[0-9]*\.?[0-9]+[\s,]+[-+]?[0-9]*\.?[0-9]+[\s,]+([0-9]*\.?[0-9]+)[\s,]+([0-9]*\.?[0-9]+)/i', $tag, $vb)
+	) {
+		$width  = (float) $vb[1];
+		$height = (float) $vb[2];
+	}
+
+	$width  = (int) round($width);
+	$height = (int) round($height);
+
+	return ($width > 0 && $height > 0) ? [$width, $height] : null;
+}
+
+
+/**
+ * Дописывает width/height в метаданные SVG-вложения, если их нет.
+ *
+ * @param mixed $metadata      Метаданные вложения.
+ * @param int   $attachment_id ID вложения.
+ * @return mixed Метаданные с размерами (или без изменений).
+ */
+function codeweber_svg_fill_metadata($metadata, $attachment_id)
+{
+	if (get_post_mime_type($attachment_id) !== 'image/svg+xml') {
+		return $metadata;
+	}
+
+	$metadata = is_array($metadata) ? $metadata : [];
+	if (!empty($metadata['width']) && !empty($metadata['height'])) {
+		return $metadata;
+	}
+
+	$dimensions = codeweber_svg_get_dimensions(get_attached_file($attachment_id, true));
+	if (!$dimensions) {
+		return $metadata;
+	}
+
+	$metadata['width']  = $dimensions[0];
+	$metadata['height'] = $dimensions[1];
+
+	return $metadata;
+}
+// Приоритет 15: до выгрузки в S3 (модуль S3 Storage, приоритет 20), пока файл локально.
+add_filter('wp_generate_attachment_metadata', 'codeweber_svg_fill_metadata', 15, 2);
+
+
+/**
+ * Разово дописывает размеры уже загруженным SVG без width/height.
+ *
+ * Запускается один раз при заходе в админку пользователя с правом
+ * upload_files. Пишет мета напрямую, без wp_update_attachment_metadata,
+ * чтобы не запускать повторную выгрузку файлов в S3. Файлы, которых нет
+ * локально (уже выгружены в S3 и удалены), пропускаются.
+ */
+function codeweber_svg_backfill_dimensions()
+{
+	if (get_option('codeweber_svg_dims_backfilled') || !current_user_can('upload_files')) {
+		return;
+	}
+
+	$ids = get_posts([
+		'post_type'      => 'attachment',
+		'post_mime_type' => 'image/svg+xml',
+		'post_status'    => 'any',
+		'numberposts'    => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	]);
+
+	foreach ($ids as $id) {
+		$raw = wp_get_attachment_metadata($id, true);
+		if (is_array($raw) && !empty($raw['width']) && !empty($raw['height'])) {
+			continue;
+		}
+		$filled = codeweber_svg_fill_metadata($raw, $id);
+		if (is_array($filled) && !empty($filled['width'])) {
+			update_post_meta($id, '_wp_attachment_metadata', $filled);
+		}
+	}
+
+	update_option('codeweber_svg_dims_backfilled', 1, false);
+}
+add_action('admin_init', 'codeweber_svg_backfill_dimensions');
