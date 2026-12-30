@@ -235,8 +235,13 @@ $body-bg: #ffffff;
 $body-color: #1a1a2e;
 
 $font-size-root: 16px;       // parent default: 20px
+$rfs-rem-value: 16;          // must equal $font-size-root in px (parent: 20), see note below
 $font-size-base: 1rem;       // 16px
 $font-weight-normal: 400;    // parent default: 500
+
+// Fluid headings (Bootstrap RFS): sizes above 1.25rem shrink linearly below
+// $rfs-breakpoint and reach their full value at it (parent: 2560px).
+// A lower value keeps headings bigger on laptops, e.g. $rfs-breakpoint: 1920px;
 
 //START IMPORT FONTS
 // @import url('https://fonts.googleapis.com/css2?family=YourFont:wght@300;400;600&display=swap');

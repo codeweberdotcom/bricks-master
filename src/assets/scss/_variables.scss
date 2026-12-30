@@ -684,6 +684,11 @@ $display-font-sizes: (1: 2.4rem,
   5: 1.6rem,
   6: 1.4rem,
 ) !default;
+// Fluid type (Bootstrap RFS): sizes above 1.25rem shrink linearly below $rfs-breakpoint.
+// $rfs-rem-value must match $font-size-root (20px), otherwise the size jumps at the breakpoint.
+// Full size is reached at 2560px, so laptops and tablets get proportionally smaller headings.
+$rfs-rem-value: 20 !default;
+$rfs-breakpoint: 2560px !default;
 $display-font-weight: 700 !default;
 $lead-font-size: $font-size-base * 1.25 * 0.9 !default;
 $lead-font-weight: 500 !default;
