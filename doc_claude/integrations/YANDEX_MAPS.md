@@ -346,6 +346,25 @@ $is_block_editor = $screen->is_block_editor();
 
 ---
 
+## Загрузка скриптов на фронте
+
+API Яндекс Карт тяжёлый: 2.1 весит около 700 КБ, v3 — около 100 КБ плюс бандлы. Поэтому на фронте ничего не грузится глобально.
+
+- **`enqueue_scripts()`** только **регистрирует** хэндлы: `yandex-maps-api` (2.1), `codeweber-yandex-maps` (JS v2 + `codeweberYandexMaps`), стиль `codeweber-yandex-maps`, `yandex-maps-api-v3`, `codeweber-yandex-maps-v3`. До 31.12.2026 API 2.1, JS и CSS подключались на всех страницах сайта.
+- **`render_map()`** подключает только то, что нужно выводимой карте:
+  - v2: `yandex-maps-api` + `codeweber-yandex-maps` + стиль; API грузится сразу вместе со страницей;
+  - v3: `codeweber-yandex-maps-v3` + стиль + `codeweberYandexMaps` (в нём есть `apiV3Url`). **API v3 не является зависимостью** на фронте.
+- **`yandex-maps-v3.js` загружает API v3 сам**, через `loadApi()`, когда карта впервые должна показаться:
+  - карта на странице — когда подходит к экрану (`IntersectionObserver`, запас 300px);
+  - карта в offcanvas — по `shown.bs.offcanvas`;
+  - карта, добавленная в DOM позже (модалки, AJAX), — через `MutationObserver` и тот же `IntersectionObserver`.
+- Если на странице уже есть `<script src="api-maps.yandex.ru/v3/...">` (редактор блоков, fallback-загрузчик navbar-блока), `loadApi()` второй раз API не подключает, а ждёт появления `ymaps3` (до 20 с).
+- **В админке** (`enqueue_admin_scripts()`) `codeweber-yandex-maps-v3` по-прежнему зависит от `yandex-maps-api-v3`: превью в редакторе получает API сразу.
+
+**Проверка:** в DevTools → Network при загрузке страницы запросов к `api-maps.yandex.ru` нет. Они появляются, когда до карты прокручивают страницу или открывают панель с картой.
+
+---
+
 ## Публичные методы класса
 
 | Метод | Описание |
@@ -449,7 +468,7 @@ this.map.events.add('click', () => {
 **Карта не отображается — что проверить?**
 1. API-ключ задан в Redux (`yandexapi`)
 2. Ключ активен в кабинете Яндекс (нет ограничений по домену)
-3. Скрипт `yandex-maps-api` загружен (проверить в DevTools → Network)
+3. API загружен (DevTools → Network, `api-maps.yandex.ru`). Для v3 запрос появляется только когда карта видна или открыт её offcanvas, см. «Загрузка скриптов на фронте». В консоли не должно быть `[yandex-maps-v3] init error`.
 4. В консоли нет ошибок инициализации
 
 **Как отключить прокрутку колесом мыши?**

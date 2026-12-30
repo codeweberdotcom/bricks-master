@@ -348,54 +348,57 @@ class Codeweber_Yandex_Maps {
             return;
         }
 
-        // Подключаем Яндекс Maps API только если есть ключ
-        if (!empty($this->api_key)) {
-            wp_enqueue_script(
-                'yandex-maps-api',
-                'https://api-maps.yandex.ru/2.1/?apikey=' . esc_attr($this->api_key) . '&lang=' . esc_attr($this->default_settings['language']),
-                [],
-                null,
-                true
-            );
-        }
-        
-        // Подключаем наш JavaScript
-        wp_enqueue_script(
+        // v2: только регистрируем — render_map() подключает API, скрипт и стили
+        // на страницах, где карта реально выводится (API 2.1 весит ~700 КБ и раньше
+        // грузился на всех страницах сайта).
+        wp_register_script(
+            'yandex-maps-api',
+            'https://api-maps.yandex.ru/2.1/?apikey=' . esc_attr($this->api_key) . '&lang=' . esc_attr($this->default_settings['language']),
+            [],
+            null,
+            true
+        );
+        wp_register_script(
             'codeweber-yandex-maps',
             $this->url . '/assets/js/yandex-maps.js',
             array('yandex-maps-api'),
             $this->version,
             true
         );
-        
-        // Локализация скрипта
         wp_localize_script( 'codeweber-yandex-maps', 'codeweberYandexMaps', $this->get_i18n_data() );
-        
-        // Подключаем стили
-        wp_enqueue_style(
+        wp_register_style(
             'codeweber-yandex-maps',
             $this->url . '/assets/css/yandex-maps.css',
             [],
             $this->version
         );
 
-        // Регистрируем v3 скрипты (enqueue происходит в render_map при api_version=3)
-        if ( $this->has_api_key() ) {
-            wp_register_script(
-                'yandex-maps-api-v3',
-                'https://api-maps.yandex.ru/v3/?apikey=' . urlencode( $this->api_key ) . '&lang=' . urlencode( $this->default_settings['language'] ),
-                [],
-                null,
-                true
-            );
-            wp_register_script(
-                'codeweber-yandex-maps-v3',
-                $this->url . '/assets/js/yandex-maps-v3.js',
-                [ 'yandex-maps-api-v3' ],
-                $this->version,
-                true
-            );
-        }
+        // v3: на фронте API не является зависимостью — yandex-maps-v3.js сам загружает его
+        // (apiV3Url), когда карта подходит к экрану или открывается её offcanvas.
+        // Хэндл API оставлен зарегистрированным для совместимости.
+        wp_register_script(
+            'yandex-maps-api-v3',
+            $this->get_api_v3_url(),
+            [],
+            null,
+            true
+        );
+        wp_register_script(
+            'codeweber-yandex-maps-v3',
+            $this->url . '/assets/js/yandex-maps-v3.js',
+            [],
+            $this->version,
+            true
+        );
+    }
+
+    /**
+     * URL JS API Яндекс Карт v3 с ключом и языком.
+     *
+     * @return string
+     */
+    private function get_api_v3_url(): string {
+        return 'https://api-maps.yandex.ru/v3/?apikey=' . urlencode( $this->api_key ) . '&lang=' . urlencode( $this->default_settings['language'] );
     }
     
     /**
@@ -451,6 +454,7 @@ class Codeweber_Yandex_Maps {
     private function get_i18n_data(): array {
         return array(
             'apiKey'        => $this->api_key,
+            'apiV3Url'      => $this->get_api_v3_url(),
             'language'      => $this->default_settings['language'],
             'defaultCenter' => $this->default_settings['center'],
             'defaultZoom'   => $this->default_settings['zoom'],
@@ -677,15 +681,15 @@ class Codeweber_Yandex_Maps {
             $map_data['markerClickZoom'] = $marker_click_zoom ? (int) $marker_click_zoom : 15;
         }
 
-        // Подключаем нужные скрипты
+        // Подключаем нужные скрипты. v3: API грузит сам yandex-maps-v3.js по требованию.
         if ( $api_version === 3 ) {
-            wp_enqueue_script( 'yandex-maps-api-v3' );
             wp_enqueue_script( 'codeweber-yandex-maps-v3' );
             wp_localize_script( 'codeweber-yandex-maps-v3', 'codeweberYandexMaps', $this->get_i18n_data() );
             wp_enqueue_style( 'codeweber-yandex-maps' );
         } else {
             wp_enqueue_script( 'yandex-maps-api' );
             wp_enqueue_script( 'codeweber-yandex-maps' );
+            wp_enqueue_style( 'codeweber-yandex-maps' );
         }
 
         // Стили для карты

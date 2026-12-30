@@ -133,20 +133,7 @@
 		}
 
 		async init() {
-			if ( typeof ymaps3 === 'undefined' ) {
-				await new Promise( ( resolve, reject ) => {
-					const start = Date.now();
-					const check = setInterval( () => {
-						if ( typeof ymaps3 !== 'undefined' ) {
-							clearInterval( check );
-							resolve();
-						} else if ( Date.now() - start > 10000 ) {
-							clearInterval( check );
-							reject( new Error( 'ymaps3 load timeout' ) );
-						}
-					}, 200 );
-				} );
-			}
+			await loadApi();
 			await ymaps3.ready;
 			try {
 				this.createMap();
@@ -793,7 +780,77 @@
 		}
 	}
 
+	// ─── API loader ───────────────────────────────────────────────────────────
+	// The API (~800 KB) is not a page dependency: it is requested only when the
+	// first map is about to be shown (near the viewport, offcanvas opened,
+	// map added dynamically). An existing API <script> (block editor, another
+	// component) is reused instead of loading a second copy.
+
+	let apiPromise = null;
+
+	function loadApi() {
+		if ( typeof ymaps3 !== 'undefined' ) return Promise.resolve();
+		if ( apiPromise ) return apiPromise;
+		apiPromise = new Promise( ( resolve, reject ) => {
+			const existing = document.querySelector( 'script[src*="api-maps.yandex.ru/v3/"]' );
+			if ( existing ) {
+				const start = Date.now();
+				const check = setInterval( () => {
+					if ( typeof ymaps3 !== 'undefined' ) {
+						clearInterval( check );
+						resolve();
+					} else if ( Date.now() - start > 20000 ) {
+						clearInterval( check );
+						reject( new Error( 'ymaps3 load timeout' ) );
+					}
+				}, 200 );
+				return;
+			}
+			const url = window.codeweberYandexMaps && window.codeweberYandexMaps.apiV3Url;
+			if ( ! url ) {
+				reject( new Error( 'Yandex Maps API v3 URL is not configured' ) );
+				return;
+			}
+			const script = document.createElement( 'script' );
+			script.src   = url;
+			script.async = true;
+			script.addEventListener( 'load', () => {
+				if ( typeof ymaps3 !== 'undefined' ) {
+					resolve();
+				} else {
+					reject( new Error( 'ymaps3 is not defined after the API loaded' ) );
+				}
+			}, { once: true } );
+			script.addEventListener( 'error', () => reject( new Error( 'Yandex Maps API v3 failed to load' ) ), { once: true } );
+			document.head.appendChild( script );
+		} ).catch( err => {
+			apiPromise = null; // allow a retry on the next map
+			throw err;
+		} );
+		return apiPromise;
+	}
+
 	// ─── Init ─────────────────────────────────────────────────────────────────
+
+	// Maps are initialised when they come near the viewport, so the API is
+	// downloaded only if the visitor actually reaches a map.
+	const viewportObserver = typeof IntersectionObserver !== 'undefined'
+		? new IntersectionObserver( function ( entries, observer ) {
+			entries.forEach( function ( entry ) {
+				if ( ! entry.isIntersecting ) return;
+				observer.unobserve( entry.target );
+				initWrapper( entry.target );
+			} );
+		}, { rootMargin: '300px 0px' } )
+		: null;
+
+	function initWhenVisible( wrapper ) {
+		if ( viewportObserver ) {
+			viewportObserver.observe( wrapper );
+		} else {
+			initWrapper( wrapper );
+		}
+	}
 
 	function initWrapper( wrapper ) {
 		if ( wrapper.getAttribute( 'data-cwgb-map-v3-inited' ) === '1' ) return;
@@ -872,7 +929,7 @@
 			// Skip maps inside closed offcanvases — init lazily on shown.bs.offcanvas
 			var offcanvas = w.closest( '.offcanvas' );
 			if ( offcanvas && ! offcanvas.classList.contains( 'show' ) ) return;
-			initWrapper( w );
+			initWhenVisible( w );
 		} );
 
 		document.addEventListener( 'shown.bs.offcanvas', function ( e ) {
@@ -894,10 +951,10 @@
 					mutation.addedNodes.forEach( function ( node ) {
 						if ( node.nodeType !== 1 ) return;
 						if ( node.classList && node.classList.contains( 'codeweber-yandex-map-wrapper' ) ) {
-							initWrapper( node );
+							initWhenVisible( node );
 						}
 						if ( node.querySelectorAll ) {
-							node.querySelectorAll( '.codeweber-yandex-map-wrapper' ).forEach( initWrapper );
+							node.querySelectorAll( '.codeweber-yandex-map-wrapper' ).forEach( initWhenVisible );
 						}
 					} );
 				} );
