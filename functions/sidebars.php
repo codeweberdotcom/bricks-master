@@ -441,6 +441,18 @@ function codeweber_sidebar_widget_vacancies($sidebar_id) {
                                 </a>
                             </span>
                         <?php endif; ?>
+
+                        <?php
+                        // Built-in application form (Vacancies → Settings) when the vacancy has no form of its own
+                        if ($cf7_form_id <= 0 && $codeweber_form_id <= 0
+                            && function_exists('codeweber_vacancy_apply_form_enabled') && codeweber_vacancy_apply_form_enabled()
+                            && codeweber_vacancy_get_open(get_the_ID())) : ?>
+                            <span data-group="page-title-buttons">
+                                <a href="javascript:void(0)" class="btn has-ripple w-100 btn-outline-primary mb-2<?php echo esc_attr($button_style); ?>" data-value="<?php echo esc_attr(codeweber_vacancy_apply_modal_value(get_the_ID())); ?>" data-bs-toggle="modal" data-bs-target="#modal">
+                                    <?php esc_html_e('Apply for this job', 'codeweber'); ?>
+                                </a>
+                            </span>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <!--/.card-body -->
@@ -494,6 +506,91 @@ function codeweber_sidebar_widget_vacancies($sidebar_id) {
         <?php
 }
 add_action('codeweber_before_sidebar', 'codeweber_sidebar_widget_vacancies');
+
+/**
+ * Виджет сайдбара архива Vacancies: контактное лицо по подбору персонала и форма резюме
+ * Включается в «Вакансии → Настройки» (codeweber_vacancies_settings['archive_widget']).
+ * Можно отключить из дочерней темы: remove_action('codeweber_before_sidebar', 'codeweber_sidebar_widget_vacancies_archive');
+ */
+function codeweber_sidebar_widget_vacancies_archive($sidebar_id) {
+    if ($sidebar_id !== 'vacancies' || !is_post_type_archive('vacancies')) {
+        return;
+    }
+
+    if (!function_exists('codeweber_vacancies_settings_get') || codeweber_vacancies_settings_get('archive_widget', '0') !== '1') {
+        return;
+    }
+
+    if (is_active_sidebar('vacancies')) {
+        return;
+    }
+
+    $contact     = codeweber_vacancies_get_hr_contact();
+    $form_mode   = codeweber_vacancies_settings_get('archive_form_mode', 'modal');
+    $title       = codeweber_vacancies_settings_get('widget_title', '') ?: __('Did not find a suitable vacancy?', 'codeweber');
+    $text        = codeweber_vacancies_settings_get('widget_text', '') ?: __('Send us your resume — we will contact you when a suitable position opens.', 'codeweber');
+
+    $button_style = class_exists('Codeweber_Options') ? Codeweber_Options::style('button', '') : '';
+    $card_radius  = class_exists('Codeweber_Options') ? Codeweber_Options::style('card-radius') : '';
+    $widget_h     = class_exists('Codeweber_Options') ? Codeweber_Options::get('widget_heading_size', 'h3') : 'h3';
+    $photo_src    = $contact['photo_id'] ? wp_get_attachment_image_url($contact['photo_id'], 'thumbnail') : '';
+    $phone_href   = $contact['phone'] ? preg_replace('/[^0-9+]/', '', $contact['phone']) : '';
+?>
+    <div class="widget">
+        <div class="card text-dark<?php echo $card_radius ? ' ' . esc_attr($card_radius) : ''; ?>">
+            <div class="card-body">
+                <h3 class="mb-3 <?php echo esc_attr($widget_h); ?>"><?php echo esc_html($title); ?></h3>
+                <p class="mb-5"><?php echo esc_html($text); ?></p>
+
+                <?php if ($contact['name'] !== '') : ?>
+                    <div class="d-flex align-items-center mb-4">
+                        <?php if ($photo_src) : ?>
+                            <figure class="user-avatar me-3">
+                                <img class="rounded-circle" src="<?php echo esc_url($photo_src); ?>" alt="<?php echo esc_attr($contact['name']); ?>">
+                            </figure>
+                        <?php endif; ?>
+                        <div>
+                            <h6 class="mb-0"><?php echo esc_html($contact['name']); ?></h6>
+                            <?php if ($contact['position'] !== '') : ?>
+                                <span class="post-meta fs-15"><?php echo esc_html($contact['position']); ?></span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($contact['phone'] !== '' || $contact['email'] !== '') : ?>
+                    <div class="mb-5">
+                        <?php if ($contact['phone'] !== '') : ?>
+                            <p class="mb-1 d-flex align-items-baseline">
+                                <i class="uil uil-phone text-primary me-2"></i>
+                                <a href="tel:<?php echo esc_attr($phone_href); ?>" class="link-body"><?php echo esc_html($contact['phone']); ?></a>
+                            </p>
+                        <?php endif; ?>
+                        <?php if ($contact['email'] !== '') : ?>
+                            <p class="mb-1 d-flex align-items-baseline">
+                                <i class="uil uil-envelope text-primary me-2"></i>
+                                <a href="mailto:<?php echo esc_attr(antispambot($contact['email'])); ?>" class="link-body text-break"><?php echo esc_html(antispambot($contact['email'])); ?></a>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($form_mode === 'inline' && class_exists('CodeweberFormsDefaultForms')) : ?>
+                    <?php echo (new CodeweberFormsDefaultForms())->get_default_vacancy_application_form_html(0); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside ?>
+                <?php elseif ($form_mode === 'modal' && function_exists('codeweber_vacancy_apply_modal_value')) : ?>
+                    <a href="javascript:void(0)" class="btn btn-primary has-ripple w-100<?php echo esc_attr($button_style); ?>" data-value="<?php echo esc_attr(codeweber_vacancy_apply_modal_value(0)); ?>" data-bs-toggle="modal" data-bs-target="#modal">
+                        <?php esc_html_e('Send resume', 'codeweber'); ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+            <!--/.card-body -->
+        </div>
+        <!--/.card -->
+    </div>
+    <!--/.widget -->
+<?php
+}
+add_action('codeweber_before_sidebar', 'codeweber_sidebar_widget_vacancies_archive');
 
 /**
  * Виджет сайдбара для FAQ

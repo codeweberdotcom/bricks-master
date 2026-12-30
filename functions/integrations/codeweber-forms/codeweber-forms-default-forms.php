@@ -466,8 +466,145 @@ class CodeweberFormsDefaultForms {
     }
 
     /**
+     * Get default vacancy application (resume) form HTML
+     *
+     * Встроенная форма отклика: имя, телефон, e-mail, сообщение, файл резюме, согласия.
+     * form_id = 'resume' (тип «Резюме» в списке заявок). Вакансия передаётся скрытым
+     * полем vacancy_id; на сервере её название подставляется в заявку и письмо
+     * (functions/vacancies/vacancy-application.php). Без вакансии — общее резюме.
+     *
+     * Настройки: опция codeweber_vacancies_settings (Вакансии → Настройки),
+     * согласия — builtin_form_consents['resume'].
+     *
+     * @param int $vacancy_id Vacancy post ID, 0 for a general resume.
+     * @return string HTML of the form
+     */
+    public function get_default_vacancy_application_form_html( $vacancy_id = 0 ) {
+        self::$global_form_instance_counter++;
+        $n              = self::$global_form_instance_counter;
+        $form_unique_id = 'form-resume-' . $n;
+
+        $vacancy_id = absint( $vacancy_id );
+        if ( $vacancy_id && get_post_type( $vacancy_id ) !== 'vacancies' ) {
+            $vacancy_id = 0;
+        }
+
+        $form_radius  = class_exists( 'Codeweber_Options' ) ? Codeweber_Options::style( 'form-radius' ) : '';
+        $button_style = class_exists( 'Codeweber_Options' ) ? Codeweber_Options::style( 'button', '' ) : '';
+        $phone_mask   = class_exists( 'Codeweber_Options' ) ? Codeweber_Options::get( 'opt_phone_mask', '' ) : '';
+
+        $settings      = get_option( 'codeweber_vacancies_settings', [] );
+        $file_required = ( $settings['file_required'] ?? '0' ) === '1';
+
+        $btn_class       = 'btn btn-primary has-ripple w-100' . ( $button_style ? ' ' . $button_style : '' );
+        $phone_mask_attr = $phone_mask ? ' data-mask="' . esc_attr( $phone_mask ) . '"' : '';
+        $required_mark   = ' <span class="text-danger">*</span>';
+
+        $form_name = $vacancy_id
+            ? sprintf( __( 'Vacancy application: %s', 'codeweber' ), get_the_title( $vacancy_id ) )
+            : __( 'Resume', 'codeweber' );
+
+        $fields = '';
+
+        // Name
+        $fid     = 'resume-name-' . $n;
+        $fields .= '<div class="form-floating mb-3">
+            <input type="text" name="name" id="' . esc_attr( $fid ) . '" class="form-control' . esc_attr( $form_radius ) . '"
+                placeholder="' . esc_attr__( 'Your name', 'codeweber' ) . '" autocomplete="name" required>
+            <label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Your name', 'codeweber' ) . $required_mark . '</label>
+        </div>';
+
+        // Phone
+        $fid     = 'resume-phone-' . $n;
+        $fields .= '<div class="form-floating mb-3">
+            <input type="tel" name="phone" id="' . esc_attr( $fid ) . '" class="form-control' . esc_attr( $form_radius ) . '"
+                placeholder="' . esc_attr__( 'Phone', 'codeweber' ) . '"' . $phone_mask_attr . ' autocomplete="tel" required>
+            <label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Phone', 'codeweber' ) . $required_mark . '</label>
+        </div>';
+
+        // Email
+        $fid     = 'resume-email-' . $n;
+        $fields .= '<div class="form-floating mb-3">
+            <input type="email" name="email" id="' . esc_attr( $fid ) . '" class="form-control' . esc_attr( $form_radius ) . '"
+                placeholder="' . esc_attr__( 'Email', 'codeweber' ) . '" autocomplete="email">
+            <label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Email', 'codeweber' ) . '</label>
+        </div>';
+
+        // Message
+        $fid     = 'resume-message-' . $n;
+        $fields .= '<div class="form-floating mb-3">
+            <textarea name="message" id="' . esc_attr( $fid ) . '" class="form-control' . esc_attr( $form_radius ) . '" rows="3" style="height:100px"
+                placeholder="' . esc_attr__( 'Tell us about yourself', 'codeweber' ) . '"></textarea>
+            <label for="' . esc_attr( $fid ) . '">' . esc_html__( 'Tell us about yourself', 'codeweber' ) . '</label>
+        </div>';
+
+        // Resume file (FilePond; the field name "file" is stripped from the data and sent as an attachment)
+        $resume_ext = function_exists( 'codeweber_vacancy_resume_extensions' )
+            ? codeweber_vacancy_resume_extensions()
+            : [ 'pdf', 'doc', 'docx', 'rtf', 'odt' ];
+        $fid     = 'resume-file-' . $n;
+        $fields .= '<div class="mb-4">
+            <label for="' . esc_attr( $fid ) . '" class="form-label">' . esc_html( sprintf(
+                /* translators: %s: list of allowed file types, e.g. "PDF, DOC, DOCX" */
+                __( 'Resume file (%s, up to 10 MB)', 'codeweber' ),
+                strtoupper( implode( ', ', $resume_ext ) )
+            ) ) . ( $file_required ? $required_mark : '' ) . '</label>
+            <input type="file" class="filepond" id="' . esc_attr( $fid ) . '" name="file"
+                data-filepond="true" data-max-files="1" data-max-file-size="10MB" data-max-total-file-size="10MB"
+                accept="' . esc_attr( '.' . implode( ',.', $resume_ext ) ) . '"' . ( $file_required ? ' required' : '' ) . '>
+        </div>';
+
+        // FilePond scripts for an inline form (the modal loads them by itself)
+        if ( class_exists( '\Codeweber\Blocks\Plugin' ) && did_action( 'wp_enqueue_scripts' ) ) {
+            \Codeweber\Blocks\Plugin::enqueue_filepond();
+        }
+
+        // Consent checkboxes
+        $consent_html     = '';
+        $builtin_consents = get_option( 'builtin_form_consents', [] );
+        $resume_consents  = isset( $builtin_consents['resume'] ) ? $builtin_consents['resume'] : [];
+        if ( is_array( $resume_consents ) && ! empty( $resume_consents ) && function_exists( 'codeweber_forms_render_consent_checkbox' ) ) {
+            foreach ( $resume_consents as $consent ) {
+                if ( empty( $consent['document_id'] ) || empty( $consent['label'] ) ) {
+                    continue;
+                }
+                $consent_html .= codeweber_forms_render_consent_checkbox( $consent, 'form_consents', 0 );
+            }
+        }
+        $consent_block = $consent_html ? '<div class="mb-3">' . $consent_html . '</div>' : '';
+
+        $token = class_exists( 'CodeweberFormsToken' ) ? CodeweberFormsToken::generate( 'resume' ) : '';
+
+        return '<form id="' . esc_attr( $form_unique_id ) . '"
+            class="codeweber-form needs-validation"
+            data-form-id="resume"
+            data-form-type="resume"
+            data-form-name="' . esc_attr( $form_name ) . '"
+            data-handled-by="codeweber-forms-universal"
+            method="post"
+            enctype="multipart/form-data"
+            novalidate>
+
+            <input type="hidden" name="form_id" value="resume">
+            <input type="hidden" name="vacancy_id" value="' . esc_attr( $vacancy_id ) . '">
+            <input type="hidden" name="cwf_token" value="' . esc_attr( $token ) . '">
+            <input type="text" name="form_honeypot" class="d-none" tabindex="-1" autocomplete="off">
+            <div class="form-messages" style="display:none;"></div>
+
+            ' . $fields . '
+            ' . $consent_block . '
+
+            <button type="submit"
+                class="' . esc_attr( $btn_class ) . '"
+                data-loading-text="' . esc_attr__( 'Sending...', 'codeweber' ) . '">
+                ' . esc_html( $vacancy_id ? __( 'Send application', 'codeweber' ) : __( 'Send resume', 'codeweber' ) ) . '
+            </button>
+        </form>';
+    }
+
+    /**
      * Get default newsletter form HTML
-     * 
+     *
      * Возвращает HTML шаблон default формы подписки на рассылку
      * 
      * @param bool $is_logged_in Is user logged in (for user_id hidden field)

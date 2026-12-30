@@ -226,6 +226,28 @@ Type is set in the **Form** block Inspector sidebar → "Form Type" select. The 
 - Admin filter dropdown above the list (`restrict_manage_posts`)
 - Email notification metadata
 
+### Встроенная форма «Резюме» / отклик на вакансию
+
+Форма хранится в коде темы (не CPT), строковый `form_id` = `resume`, тип `resume`. Отправки попадают в общую таблицу «Формы → Заполнение форм».
+
+| Что | Где |
+|-----|-----|
+| HTML формы | `CodeweberFormsDefaultForms::get_default_vacancy_application_form_html($vacancy_id = 0)` (`codeweber-forms-default-forms.php`) |
+| Серверная логика | `functions/vacancies/vacancy-application.php` |
+| Настройки | «Вакансии → Настройки», опция `codeweber_vacancies_settings` (`functions/admin/vacancies-settings.php`) |
+| Модалка | REST `wp/v2/modal/vacancy-apply-{id}` (`0` = общее резюме без вакансии) |
+
+**Поля:** имя*, телефон* (маска), email, сообщение, файл резюме (FilePond, 1 файл, до 10 МБ, `pdf/doc/docx/rtf/odt` — фильтр `codeweber_vacancy_resume_extensions`), согласия из `builtin_form_consents['resume']`. Hidden: `form_id=resume`, `vacancy_id`, `cwf_token`, honeypot.
+
+**Что делает сервер** (через [`codeweber_forms_submit_settings`](#codeweber_forms_submit_settings) / [`codeweber_forms_submit_fields`](#codeweber_forms_submit_fields), только для `form_id === 'resume'`):
+
+1. Проверяет обязательные согласия → `consent_required`; файл, если включено «Файл резюме обязателен» → `file_required`; расширение временного файла → `invalid_file_type`.
+2. Заголовок письма и `form_name` в БД = «Отклик на вакансию: {название}» или «Резюме» — название берётся из БД по `vacancy_id`, а не из браузера.
+3. Получатель: «Электронная почта для резюме» вакансии (`_vacancy_email`) → поле «E-mail для откликов» в настройках → получатель форм по умолчанию.
+4. Убирает `vacancy_id` и первым полем пишет `vacancy` = название вакансии или «Общее резюме (без вакансии)».
+
+Закрытая (`_vacancy_status = closed`) или неопубликованная вакансия → модалка показывает «Вакансия закрыта.», формы нет.
+
 ### Method 2: Shortcode (Simple)
 
 For quick testing or simple forms:
@@ -1211,6 +1233,46 @@ add_action('codeweber_form_opened', function($form_id) {
 }, 10, 1);
 ```
 
+### PHP Filters (Server, REST submit)
+
+Оба фильтра вызываются в `CodeweberFormsAPI::submit_form()` (`codeweber-forms-api.php`) и работают для **всех** форм, включая встроенные строковые (`resume`, `faq`, `newsletter`…).
+
+#### `codeweber_forms_submit_settings`
+
+Вызывается сразу после `get_form_settings()`, до валидации полей. Позволяет переопределить настройки формы (получателя, заголовок письма, имя в БД) или **отклонить отправку**.
+
+```php
+add_filter('codeweber_forms_submit_settings', function ($form_settings, $form_id, $context) {
+    // $context = ['fields' => [...], 'form_type' => 'resume', 'file_ids' => [...], 'consents' => [...]]
+    if ((string) $form_id !== 'resume') {
+        return $form_settings;
+    }
+    if (empty($context['file_ids'])) {
+        return new WP_Error('file_required', __('Please attach your resume.', 'codeweber'), ['status' => 400]);
+    }
+    $form_settings['recipientEmail'] = 'hr@example.com';
+    $form_settings['formTitle']      = 'Отклик на вакансию';   // тема/заголовок письма
+    $form_settings['submissionName'] = 'Отклик на вакансию';   // form_name в таблице отправок
+    return $form_settings;
+}, 10, 3);
+```
+
+- Возврат `WP_Error` → REST отвечает ошибкой, отправка не сохраняется. Статус берётся из `data.status` (по умолчанию 400).
+- `submissionName` — серверное имя отправки для колонки `form_name`; имеет приоритет над `data-form-name` из браузера (тот можно подделать).
+
+#### `codeweber_forms_submit_fields`
+
+Вызывается после `sanitize_fields()`. Позволяет убрать служебные поля и добавить свои (порядок ключей = порядок в письме и в админке).
+
+```php
+add_filter('codeweber_forms_submit_fields', function ($fields, $form_id, $form_type) {
+    unset($fields['vacancy_id']);
+    return ['vacancy' => 'Менеджер по продажам'] + $fields;
+}, 10, 3);
+```
+
+Пример использования обоих фильтров — `functions/vacancies/vacancy-application.php` (см. [Встроенная форма «Резюме»](#встроенная-форма-резюме--отклик-на-вакансию)).
+
 ### JavaScript Events (Browser)
 
 #### `codeweberFormOpened`
@@ -1377,9 +1439,12 @@ Submit form.
 {
     "success": true,
     "message": "Thank you!",
-    "submissionId": "abc123"
+    "submission_id": 53,
+    "files_count": 1
 }
 ```
+
+> Ссылки на загруженные файлы (`file_urls`) в ответе больше **не возвращаются** — файлы закрыты от прямого доступа (см. [Прикреплённые файлы](#прикреплённые-файлы-закрытый-доступ)).
 
 #### POST `/wp-json/codeweber-forms/v1/form-opened`
 
@@ -1460,6 +1525,32 @@ Access via **Form Submissions → Email Templates**
 | 2 | **Honeypot** | Простых ботов, заполняющих все поля |
 | 3 | **One-time token** | Повторные отправки с одним nonce |
 | 4 | **Rate limiting** | Массовые отправки с одного IP |
+
+### Прикреплённые файлы: закрытый доступ
+
+**Файл:** `functions/integrations/codeweber-forms/codeweber-forms-file-access.php`
+
+Файлы из форм (резюме, документы) — персональные данные. Прямые ссылки на них не работают, скачать можно только из админки.
+
+**Как устроено:**
+
+| Что | Как |
+|-----|-----|
+| Папка | `uploads/codeweber-forms/` (постоянные: `YYYY/MM/`, временные: `temp/`) |
+| Запрет прямого доступа | `codeweber_forms_protect_files_dir()` пишет `.htaccess` (`Require all denied`, для Apache 2.2 — `Deny from all`) и `index.php` в корень и `temp/`. Вызывается из `ensure_temp_directory()` и один раз на `admin_init` (опция `codeweber_forms_dir_protection` = `CODEWEBER_FORMS_DIR_PROTECTION_VERSION`) |
+| Имя файла на диске | `codeweber_forms_random_file_name($ext)` → 32 hex-символа + расширение (имя не угадать). Оригинальное имя хранится в `files_data[].file_name` |
+| Хранение пути | `files_data[].file_rel` = `codeweber-forms/2026/12/<hex>.pdf` (относительно uploads) + `file_path`. **`file_url` больше не пишется** |
+| Чтение пути | `codeweber_forms_resolve_file_path($file)` — порядок `file_rel` → `file_path` → `file_url` (старые записи); `realpath` обязан быть внутри uploads, иначе `''` |
+| Скачивание | `codeweber_forms_file_download_url($submission_id, $index, $inline = false)` → `admin-post.php?action=codeweber_forms_file&submission=&file=&_wpnonce=` |
+| Обработчик | `admin_post_codeweber_forms_file`: `manage_options` → `check_admin_referer('codeweber_forms_file_{id}_{idx}')` → отдаёт файл с `Content-Disposition: attachment` (или `inline` для картинок/PDF при `inline=1`) и `X-Content-Type-Options: nosniff` |
+| Плоский список | `codeweber_forms_flatten_files($files_data)` — понимает и вложенную карту CF7 |
+
+**Gotchas:**
+
+- **nginx без Apache** `.htaccess` не читает — на таком хостинге нужен `location ~* /wp-content/uploads/codeweber-forms/ { deny all; }`.
+- Гость по ссылке скачивания получает «У вас нет прав на скачивание этого файла.», протухший nonce — стандартное «Ссылка устарела».
+- SVG не показывается превью в админке (исключён из `$is_image`), только кнопка «Скачать».
+- Вложения в письме администратору уходят только при включённом SMTP (путь `wp_mail` без SMTP вложений не прикладывает).
 
 ### One-time Token (cwf_token)
 

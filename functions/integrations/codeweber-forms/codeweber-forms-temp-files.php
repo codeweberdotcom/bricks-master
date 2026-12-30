@@ -64,9 +64,10 @@ class CodeweberFormsTempFiles {
     private function ensure_temp_directory() {
         if (!file_exists($this->temp_dir)) {
             wp_mkdir_p($this->temp_dir);
-            // Add .htaccess for security
-            $htaccess_content = "Order deny,allow\nDeny from all\n";
-            file_put_contents($this->temp_dir . '/.htaccess', $htaccess_content);
+        }
+        // .htaccess + index.php for the whole codeweber-forms folder (see codeweber-forms-file-access.php)
+        if (function_exists('codeweber_forms_protect_files_dir')) {
+            codeweber_forms_protect_files_dir();
         }
     }
     
@@ -210,13 +211,15 @@ class CodeweberFormsTempFiles {
         
         // Create permanent directory structure: wp-content/uploads/codeweber-forms/YYYY/MM/
         $upload_dir = wp_upload_dir();
-        $permanent_dir = $upload_dir['basedir'] . '/codeweber-forms/' . date('Y/m');
+        $year_month = date('Y/m');
+        $permanent_dir = $upload_dir['basedir'] . '/codeweber-forms/' . $year_month;
         wp_mkdir_p($permanent_dir);
         
-        // Generate unique filename
+        // Random name that cannot be guessed; the original name stays in file_name
         $file_ext = pathinfo($file->file_name, PATHINFO_EXTENSION);
-        $file_base = sanitize_file_name(pathinfo($file->file_name, PATHINFO_FILENAME));
-        $unique_filename = $file_base . '_' . time() . '_' . wp_generate_password(8, false) . '.' . $file_ext;
+        $unique_filename = function_exists('codeweber_forms_random_file_name')
+            ? codeweber_forms_random_file_name($file_ext)
+            : sanitize_file_name(pathinfo($file->file_name, PATHINFO_FILENAME)) . '_' . time() . '_' . wp_generate_password(8, false) . '.' . $file_ext;
         $permanent_path = $permanent_dir . '/' . $unique_filename;
         
         // Use WordPress Filesystem API if available, otherwise use rename
@@ -256,10 +259,12 @@ class CodeweberFormsTempFiles {
             ['%s']
         );
         
+        // No public file_url: the folder is closed, files are given out by
+        // codeweber_forms_file_download_url(). file_rel survives a move to another server.
         return [
             'file_id' => $file_id,
             'file_path' => $permanent_path,
-            'file_url' => $upload_dir['baseurl'] . '/codeweber-forms/' . date('Y/m') . '/' . $unique_filename,
+            'file_rel' => 'codeweber-forms/' . $year_month . '/' . $unique_filename,
             'file_name' => $file->file_name,
             'file_size' => $file->file_size,
             'file_type' => $file->file_type

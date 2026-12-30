@@ -77,9 +77,23 @@ endwhile;
 $archive_form_radius = class_exists('Codeweber_Options') ? Codeweber_Options::style('form-radius') : ' rounded';
 $archive_card_radius = class_exists('Codeweber_Options') ? Codeweber_Options::style('card-radius') : '';
 $vacancies1_padding  = function_exists('get_content_padding_classes') ? get_content_padding_classes() : '';
+
+// Sidebar: only when the archive widget is on (Vacancies → Settings) and the
+// vacancies archive sidebar position is left or right (Theme Settings).
+global $opt_name;
+$vacancies1_position = class_exists('Redux') ? Redux::get_option($opt_name, 'sidebar_position_archive_vacancies') : 'none';
+$vacancies1_sidebar  = in_array($vacancies1_position, ['left', 'right'], true)
+    && function_exists('codeweber_vacancies_settings_get')
+    && codeweber_vacancies_settings_get('archive_widget', '0') === '1';
+$vacancies1_col = 'col-12';
+if ($vacancies1_sidebar) {
+    $vacancies1_bp  = function_exists('get_sidebar_breakpoint') ? get_sidebar_breakpoint($opt_name) : 'xl';
+    $vacancies1_col = $vacancies1_bp === 'always' ? 'col-12 col-md-8' : 'col-12 col-xl-8';
+}
 ?>
 <div class="row">
-    <div class="col-12<?php echo $vacancies1_padding ? ' ' . esc_attr($vacancies1_padding) : ''; ?>">
+    <?php if ($vacancies1_sidebar) { get_sidebar('left'); } ?>
+    <div class="<?php echo esc_attr($vacancies1_col); ?><?php echo $vacancies1_padding ? ' ' . esc_attr($vacancies1_padding) : ''; ?>">
     <form class="filter-form mb-10 codeweber-filter-form<?php echo esc_attr($archive_form_radius); ?>" id="vacancy-filter-form" data-post-type="vacancies" data-template="vacancies_1" data-container=".vacancies-results">
         <div class="row">
             <div class="col-md-4 mb-3">
@@ -141,9 +155,8 @@ $vacancies1_padding  = function_exists('get_content_padding_classes') ? get_cont
     <?php endif; ?>
     </div>
     <!-- /.vacancies-results -->
-</div>
-<!-- /column -->
     </div>
     <!-- /column -->
+    <?php if ($vacancies1_sidebar) { get_sidebar('right'); } ?>
 </div>
 <!-- /.row -->

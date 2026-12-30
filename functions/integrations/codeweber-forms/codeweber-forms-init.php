@@ -21,6 +21,7 @@ require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-gutenberg-restrictions.php
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-block-selector.php';
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-database.php';
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-temp-files.php';
+require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-file-access.php'; // Закрытый доступ к файлам заявок
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-core.php';
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-default-forms.php'; // Default формы (хранятся в коде)
 require_once CODEWEBER_FORMS_PATH . '/codeweber-forms-migrate-cpt-types.php'; // НОВОЕ: Скрипт миграции CPT форм

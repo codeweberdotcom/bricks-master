@@ -286,7 +286,24 @@ echo $modal->post_content;
 **Related Files:**
 - `templates/post-cards/card-vacancies.php` — Vacancy card
 - `functions/integrations/codeweber-forms/` — Application form integration
+- `functions/admin/vacancies-settings.php` — страница «Вакансии → Настройки»
+- `functions/vacancies/vacancy-application.php` — встроенная форма отклика (модалка `vacancy-apply-{id}`, проверки, получатель)
 - Archive: Filterable by type and schedule
+
+**Настройки «Вакансии → Настройки»** (опция `codeweber_vacancies_settings`, чтение — `codeweber_vacancies_settings_get($key, $default)`):
+
+| Ключ | Значение |
+|------|----------|
+| `apply_form` | `'1'` — кнопка «Откликнуться» со встроенной формой в вакансиях без своей формы |
+| `file_required` | `'1'` — файл резюме обязателен |
+| `notify_email` | E-mail(ы) для откликов через запятую (после `_vacancy_email` вакансии) |
+| `form_consents` | Согласия формы; синхронизируются в `builtin_form_consents['resume']` |
+| `archive_widget` | `'1'` — виджет в сайдбаре архива |
+| `archive_form_mode` | `modal` / `inline` / `none` |
+| `widget_title`, `widget_text` | Заголовок и текст виджета |
+| `hr_name`, `hr_position`, `hr_photo_id`, `hr_phone`, `hr_email` | Контакт HR (`codeweber_vacancies_get_hr_contact()`) |
+
+Форма, выбранная в самой вакансии (CodeWeber Form / CF7), важнее встроенной. Подробнее — `doc_claude/forms/CODEWEBER_FORMS.md` → «Встроенная форма «Резюме»» и `doc_claude/components/SIDEBAR_WIDGETS.md`.
 
 ---
 

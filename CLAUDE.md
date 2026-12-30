@@ -152,6 +152,7 @@ WP-CLI доступен. Условие в `wp-config.php` (`if (!defined('WP_CL
 | Модальные окна (архитектура, жизненный цикл, API) | `doc_claude/api/MODAL_SYSTEM.md` |
 | Хуки фильтров и actions | `doc_claude/api/HOOKS_REFERENCE.md` |
 | CodeWeber Forms | `doc_claude/forms/CODEWEBER_FORMS.md` |
+| Вакансии: встроенная форма отклика/резюме, «Вакансии → Настройки», виджет HR в архиве, закрытые файлы заявок | `doc_claude/forms/CODEWEBER_FORMS.md`, `doc_claude/components/SIDEBAR_WIDGETS.md`, `doc_claude/cpt/CPT_CATALOG.md` |
 | Contact Form 7 | `doc_claude/forms/CF7_INTEGRATION.md` |
 | Куки-баннер (архитектура, GDPR/РФ, версионирование) | `doc_claude/integrations/COOKIE_BANNER.md` |
 | DaData, Яндекс Карты, SMS.ru и др. | `doc_claude/integrations/` |

@@ -19555,7 +19555,6 @@ msgstr "Используйте дату публикации WordPress."
 
 #: functions/admin/documents-settings.php:242
 #: functions/admin/faq-settings.php:309
-#, fuzzy
 msgid ""
 "Use {document_title_url} in the label to auto-insert a link to the document."
 msgstr ""
@@ -21109,7 +21108,7 @@ msgstr "Ваше резюме было получено."
 
 #: functions/integrations/codeweber-forms/codeweber-forms-api.php:897
 msgid "Your resume has been sent"
-msgstr "Ваш резюме было отправлено."
+msgstr "Ваше резюме отправлено."
 
 #: functions/integrations/codeweber-forms/codeweber-forms-default-forms.php:103
 msgid "Your Review"
@@ -21896,3 +21895,160 @@ msgstr "Видео выводятся плеерами после текста �
 #: functions/cpt/cpt-events.php
 msgid "+ Add Video"
 msgstr "+ Добавить видео"
+
+#: functions/vacancies
+msgid "Vacancy application: %s"
+msgstr "Отклик на вакансию: %s"
+
+#: functions/vacancies
+msgid "Tell us about yourself"
+msgstr "Расскажите о себе"
+
+#: functions/vacancies
+#, php-format
+msgid "Resume file (%s, up to 10 MB)"
+msgstr "Файл резюме (%s, до 10 МБ)"
+
+#: functions/vacancies
+msgid "Send application"
+msgstr "Отправить отклик"
+
+#: functions/vacancies
+msgid "Send resume"
+msgstr "Отправить резюме"
+
+#: functions/vacancies
+msgid "Did not find a suitable vacancy?"
+msgstr "Не нашли подходящую вакансию?"
+
+#: functions/vacancies
+msgid "Send us your resume — we will contact you when a suitable position opens."
+msgstr "Отправьте нам резюме — мы свяжемся с вами, когда появится подходящая должность."
+
+#: functions/vacancies
+msgid "Vacancies Settings"
+msgstr "Настройки вакансий"
+
+#: functions/vacancies
+msgid "Application Form"
+msgstr "Форма отклика"
+
+#: functions/vacancies
+msgid "The built-in form is stored in the theme code and cannot be deleted. Applications are saved in Forms → Form Submissions with the type \"Resume\"; the vacancy name and the page are recorded in each application."
+msgstr "Встроенная форма хранится в коде темы, её нельзя удалить. Отклики сохраняются в «Формы → Заполнение форм» с типом «Резюме»; в каждом отклике записаны вакансия и страница, с которой его отправили."
+
+#: functions/vacancies
+msgid "Built-in application form"
+msgstr "Встроенная форма отклика"
+
+#: functions/vacancies
+msgid "Resume file"
+msgstr "Файл резюме"
+
+#: functions/vacancies
+msgid "Email for applications"
+msgstr "E-mail для откликов"
+
+#: functions/vacancies
+msgid "Application Form — Consents"
+msgstr "Форма отклика — согласия"
+
+#: functions/vacancies
+msgid "Consent checkboxes shown in the application and resume form."
+msgstr "Чекбоксы согласий в форме отклика и резюме."
+
+#: functions/vacancies
+msgid "Vacancies Archive — Sidebar Widget"
+msgstr "Архив вакансий — виджет в сайдбаре"
+
+#: functions/vacancies
+msgid "A card with the recruiting contact and a resume form in the sidebar of the vacancies archive. The sidebar side is set in Theme Settings (sidebar position for the vacancies archive); \"None\" hides the widget."
+msgstr "Карточка с контактным лицом по подбору персонала и формой резюме в сайдбаре архива вакансий. Сторона сайдбара задаётся в настройках темы (позиция сайдбара для архива вакансий); «Нет» скрывает виджет."
+
+#: functions/vacancies
+msgid "Show widget"
+msgstr "Показывать виджет"
+
+#: functions/vacancies
+msgid "Widget title"
+msgstr "Заголовок виджета"
+
+#: functions/vacancies
+msgid "Widget text"
+msgstr "Текст виджета"
+
+#: functions/vacancies
+msgid "Contact person"
+msgstr "Контактное лицо"
+
+#: functions/vacancies
+msgid "Show the \"Apply\" button with the built-in form in vacancies that have no form of their own"
+msgstr "Показывать кнопку «Откликнуться» со встроенной формой в вакансиях без своей формы"
+
+#: functions/vacancies
+msgid "A form chosen in the vacancy itself (CodeWeber Form or Contact Form 7) takes priority."
+msgstr "Форма, выбранная в самой вакансии (CodeWeber Form или Contact Form 7), важнее встроенной."
+
+#: functions/vacancies
+msgid "Resume file is required"
+msgstr "Файл резюме обязателен"
+
+#: functions/vacancies
+msgid "PDF, DOC, DOCX, RTF or ODT, up to 10 MB. Files are available only to administrators: direct links do not work."
+msgstr "PDF, DOC, DOCX, RTF или ODT, до 10 МБ. Файлы доступны только администраторам: прямые ссылки не работают."
+
+#: functions/vacancies
+msgid "Several addresses can be separated by commas. Order: the \"Application Email\" of the vacancy, then this field, then the default recipient of the forms."
+msgstr "Несколько адресов — через запятую. Порядок: «Электронная почта для отправки резюме» в самой вакансии, затем это поле, затем получатель форм по умолчанию."
+
+#: functions/vacancies
+msgid "Show the widget in the vacancies archive"
+msgstr "Показывать виджет в архиве вакансий"
+
+#: functions/vacancies
+msgid "No form (contact only)"
+msgstr "Без формы (только контакт)"
+
+#: functions/vacancies
+msgid "Select photo"
+msgstr "Выбрать фото"
+
+#: functions/vacancies
+msgid "HR manager"
+msgstr "Менеджер по персоналу"
+
+#: functions/vacancies
+msgid "Empty fields are not shown. Without a name the widget shows only the title, the text and the form."
+msgstr "Пустые поля не выводятся. Без имени в виджете будут только заголовок, текст и форма."
+
+#: functions/vacancies
+msgid "This vacancy is closed."
+msgstr "Вакансия закрыта."
+
+#: functions/vacancies
+msgid "Apply for the vacancy"
+msgstr "Отклик на вакансию"
+
+#: functions/vacancies
+msgid "Please attach your resume file."
+msgstr "Прикрепите файл резюме."
+
+#: functions/vacancies
+msgid "The resume must be a PDF, DOC, DOCX, RTF or ODT file."
+msgstr "Резюме должно быть в формате PDF, DOC, DOCX, RTF или ODT."
+
+#: functions/vacancies
+msgid "General resume"
+msgstr "Общее резюме (без вакансии)"
+
+#: functions/vacancies
+msgid "You do not have permission to download this file."
+msgstr "У вас нет прав на скачивание этого файла."
+
+#: functions/vacancies
+msgid "Apply for this job"
+msgstr "Откликнуться"
+
+#: functions/vacancies
+msgid "Job title"
+msgstr "Должность"

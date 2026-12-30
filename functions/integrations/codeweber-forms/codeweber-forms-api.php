@@ -275,6 +275,26 @@ class CodeweberFormsAPI {
             CodeweberFormsHooks::send_error($form_id, [], __('Form not found.', 'codeweber'));
             return new WP_Error('form_not_found', __('Form not found.', 'codeweber'), ['status' => 404]);
         }
+
+        /**
+         * Встроенные формы модулей темы (например, отклик на вакансию) могут
+         * проверить отправку и поменять настройки: получателя, название формы.
+         * Вернуть WP_Error — отклонить отправку.
+         *
+         * @param array      $form_settings Настройки формы (recipientEmail, formTitle и т.д.;
+         *                                  submissionName — название заявки в списке отправок).
+         * @param string|int $form_id       ID формы: число для CPT, строка для встроенных.
+         * @param array      $context       fields, form_type, file_ids, consents (doc_id => '1').
+         */
+        $form_settings = apply_filters('codeweber_forms_submit_settings', $form_settings, $form_id, [
+            'fields'    => is_array($fields) ? $fields : [],
+            'form_type' => $form_type_from_request ? (string) $form_type_from_request : '',
+            'file_ids'  => is_array($file_ids) ? $file_ids : [],
+            'consents'  => is_array($submitted_form_consents) ? $submitted_form_consents : [],
+        ]);
+        if (is_wp_error($form_settings)) {
+            return $form_settings;
+        }
         
         // Валидация полей (передаем form_id для проверки типа формы)
         $validation_result = $this->validate_fields($fields, $form_settings, $form_id);
@@ -607,6 +627,16 @@ class CodeweberFormsAPI {
         
         // Санитизация данных
         $sanitized_fields = $this->sanitize_fields($fields);
+
+        /**
+         * Поля заявки после санитизации — модули могут заменить данные из браузера
+         * проверенными на сервере (например, название вакансии по её ID).
+         *
+         * @param array      $sanitized_fields Поля заявки.
+         * @param string|int $form_id          ID формы.
+         * @param string     $form_type        Тип формы из data-form-type.
+         */
+        $sanitized_fields = apply_filters('codeweber_forms_submit_fields', $sanitized_fields, $form_id, $form_type_from_request ? (string) $form_type_from_request : '');
         
         // Для newsletter форм: если email не найден по имени 'email', ищем его в других полях
         if ($form_id && function_exists('codeweber_forms_is_newsletter_form') && codeweber_forms_is_newsletter_form($form_id)) {
@@ -708,6 +738,10 @@ class CodeweberFormsAPI {
         if (empty($form_name_for_db)) {
             $form_name_for_db = $form_settings['formTitle'] ?? 'Contact Form';
         }
+        // Название, заданное модулем через codeweber_forms_submit_settings (проверено на сервере), — главнее
+        if (!empty($form_settings['submissionName'])) {
+            $form_name_for_db = sanitize_text_field($form_settings['submissionName']);
+        }
 
         // Save submission first (files_data will be updated after moving files)
         $submission_id = $db->save_submission([
@@ -736,9 +770,12 @@ class CodeweberFormsAPI {
                 if (isset($file_info['file_id'])) {
                     $moved_file = $temp_files->move_to_permanent($file_info['file_id'], $submission_id);
                     if ($moved_file) {
+                        // Без публичной ссылки: файл выдаётся только администратору
+                        // через codeweber_forms_file_download_url()
                         $permanent_files[] = [
                             'file_id' => $moved_file['file_id'],
-                            'file_url' => $moved_file['file_url'],
+                            'file_rel' => $moved_file['file_rel'],
+                            'file_path' => $moved_file['file_path'],
                             'file_name' => $moved_file['file_name'],
                             'file_size' => $moved_file['file_size'],
                             'file_type' => $moved_file['file_type']
@@ -906,20 +943,12 @@ class CodeweberFormsAPI {
             }
         }
         
-        $file_urls = [];
-        if (!empty($files_data) && is_array($files_data)) {
-            foreach ($files_data as $f) {
-                if (!empty($f['file_url'])) {
-                    $file_urls[] = $f['file_url'];
-                }
-            }
-        }
-
+        // Ссылки на файлы посетителю не отдаём — папка с файлами закрыта
         return new WP_REST_Response([
             'success'      => true,
             'message'      => $success_message,
             'submission_id' => $submission_id,
-            'file_urls'    => $file_urls,
+            'files_count'  => is_array($files_data) ? count($files_data) : 0,
         ], 200);
     }
     
@@ -1316,9 +1345,10 @@ class CodeweberFormsAPI {
         // - move_uploaded_file() for moving file
         // - Proper file permissions
         
-        // Sanitize and prepare filename
-        $filename = sanitize_file_name($file_name);
-        $filename = wp_unique_filename($temp_dir, $filename);
+        // Random name that cannot be guessed (the original name is kept in the DB record)
+        $filename = function_exists('codeweber_forms_random_file_name')
+            ? codeweber_forms_random_file_name($wp_filetype['ext'])
+            : wp_unique_filename($temp_dir, sanitize_file_name($file_name));
         $temp_path = $temp_dir . '/' . $filename;
         
         // Move uploaded file (WordPress standard approach for temp files)

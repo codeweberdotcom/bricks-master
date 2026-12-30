@@ -75,7 +75,23 @@ add_action('codeweber_before_sidebar', 'codeweber_sidebar_widget_{cpt}');
 - Автор (HR-менеджер): аватар, имя, должность
 - Кнопка скачивания PDF
 - Кнопка отклика (CF7 или CodeWeber Forms через модалку)
+- Если в вакансии своей формы нет — кнопка «Откликнуться» со **встроенной формой** (`data-value="vacancy-apply-{id}"`). Условия: в «Вакансии → Настройки» включена встроенная форма и вакансия открыта (`codeweber_vacancy_get_open()`)
 - Карта Яндекс (если включена)
+
+### `codeweber_sidebar_widget_vacancies_archive`
+
+**Где:** архив `/vacancies/` (`is_post_type_archive('vacancies')`), `$sidebar_id === 'vacancies'`
+**Файл:** `functions/sidebars.php`
+**Условия показа:**
+- в «Вакансии → Настройки» включено «Показывать виджет в архиве вакансий» (`archive_widget = '1'`);
+- в области виджетов `vacancies` ничего нет (`!is_active_sidebar('vacancies')`) — если там есть виджеты, выводятся они.
+
+**Содержимое (карточка):**
+- Заголовок и текст (по умолчанию «Не нашли подходящую вакансию?»)
+- Контакт HR: фото, имя, должность, телефон (`tel:`), email (через `antispambot`) — пустые поля не выводятся (`codeweber_vacancies_get_hr_contact()`)
+- Форма резюме по `archive_form_mode`: `modal` — кнопка «Отправить резюме» (`vacancy-apply-0`), `inline` — форма прямо в карточке (FilePond подключается сам), `none` — без формы
+
+**Колонка сайдбара** выводится шаблоном `templates/archives/vacancies/vacancies_1.php`, только если Redux «позиция сайдбара для архива вакансий» = left/right **и** виджет включён. Ширина: контент `col-xl-8` / сайдбар `col-xl-4` (брейкпоинт `xl` — ниже xl сайдбар скрыт) или `col-md-8` / `col-md-4` (брейкпоинт `always`). Остальные шаблоны архива (`vacancies_2`…) сайдбар не выводят.
 
 ### `codeweber_sidebar_widget_legal`
 
@@ -102,6 +118,7 @@ add_action('codeweber_before_sidebar', 'codeweber_sidebar_widget_{cpt}');
 ```php
 remove_action( 'codeweber_before_sidebar', 'codeweber_sidebar_widget_events' );
 remove_action( 'codeweber_before_sidebar', 'codeweber_sidebar_widget_vacancies' );
+remove_action( 'codeweber_before_sidebar', 'codeweber_sidebar_widget_vacancies_archive' );
 remove_action( 'codeweber_before_sidebar', 'codeweber_sidebar_widget_legal' );
 remove_action( 'codeweber_before_sidebar', 'codeweber_sidebar_widget_faq' );
 ```

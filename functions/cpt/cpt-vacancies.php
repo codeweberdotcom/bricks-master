@@ -1331,3 +1331,6 @@ function get_vacancy_download_url($request) {
       'post_id' => $post_id
    ], 200);
 }
+// Settings page «Vacancies → Settings» and the built-in application form
+require_once get_template_directory() . '/functions/admin/vacancies-settings.php';
+require_once get_template_directory() . '/functions/vacancies/vacancy-application.php';

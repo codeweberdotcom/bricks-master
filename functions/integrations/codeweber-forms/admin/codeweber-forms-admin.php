@@ -189,15 +189,10 @@ class CodeweberFormsAdmin {
         $target_file = $files_flat[$numeric_index];
         $target_key_info = $original_keys[$numeric_index];
         
-        // Определяем путь к файлу
-        $file_path = $target_file['file_path'] ?? $target_file['temp_path'] ?? '';
-        
-        if (empty($file_path) && !empty($target_file['file_url'])) {
-            $upload_dir = wp_upload_dir();
-            $file_path = str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $target_file['file_url']);
-            // Нормализуем путь для Windows/Unix совместимости
-            $file_path = wp_normalize_path($file_path);
-        }
+        // Определяем путь к файлу (file_rel → file_path → file_url, только внутри uploads)
+        $file_path = function_exists('codeweber_forms_resolve_file_path')
+            ? codeweber_forms_resolve_file_path($target_file)
+            : ($target_file['file_path'] ?? $target_file['temp_path'] ?? '');
         
         // Физически удаляем файл с сервера (если существует)
         $file_deleted_physically = false;
@@ -525,7 +520,10 @@ class CodeweberFormsAdmin {
         }
 
         $data = json_decode($submission->submission_data, true);
-        $files_data = !empty($submission->files_data) ? json_decode($submission->files_data, true) : null;
+        // Плоский список файлов: индексы совпадают с действиями «Скачать» и «Удалить»
+        $files_data = function_exists('codeweber_forms_flatten_files')
+            ? codeweber_forms_flatten_files($submission->files_data)
+            : (!empty($submission->files_data) ? json_decode($submission->files_data, true) : null);
         
         ?>
         <div class="wrap">
@@ -630,45 +628,22 @@ class CodeweberFormsAdmin {
                         <?php 
                         $image_types = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
                         foreach ($files_data as $file_index => $file): 
-                            $file_url = $file['file_url'] ?? '';
-                            $file_path = $file['file_path'] ?? '';
                             $file_name = $file['file_name'] ?? $file['name'] ?? __('Unknown', 'codeweber');
                             $file_type = $file['file_type'] ?? $file['type'] ?? '';
-                            
-                            // Если есть URL, используем его
-                            if ($file_url) {
-                                $download_url = $file_url;
-                                // Если file_path не указан, пытаемся получить его из URL
-                                if (empty($file_path)) {
-                                    $upload_dir = wp_upload_dir();
-                                    $file_path = str_replace($upload_dir['baseurl'], $upload_dir['basedir'], $file_url);
-                                }
-                            } elseif ($file_path) {
-                                // Конвертируем путь в URL
-                                $upload_dir = wp_upload_dir();
-                                $download_url = str_replace($upload_dir['basedir'], $upload_dir['baseurl'], $file_path);
-                            } else {
-                                $download_url = '';
-                            }
-                            
-                            // Проверяем, существует ли файл физически
-                            $file_exists = false;
-                            if (!empty($file_path)) {
-                                // Нормализуем путь (убираем лишние слеши и обрабатываем относительные пути)
-                                $file_path_normalized = wp_normalize_path($file_path);
-                                if (file_exists($file_path_normalized)) {
-                                    $file_exists = true;
-                                }
-                            }
-                            // Если файл не найден по пути, но есть URL - это нормально (файл может быть удален)
-                            // В этом случае $file_exists останется false, и мы покажем предупреждение
-                            
-                            $is_image = in_array(strtolower($file_type), $image_types);
+
+                            // Папка с файлами закрыта: скачивание и превью — только через
+                            // admin-post.php с проверкой прав и nonce (codeweber-forms-file-access.php)
+                            $file_path = codeweber_forms_resolve_file_path($file);
+                            $file_exists = $file_path !== '' && is_file($file_path);
+                            $download_url = codeweber_forms_file_download_url($submission_id, $file_index);
+                            $preview_url = codeweber_forms_file_download_url($submission_id, $file_index, true);
+
+                            $is_image = in_array(strtolower($file_type), $image_types) && strtolower($file_type) !== 'image/svg+xml';
                         ?>
                             <div style="border: 1px solid #ddd; padding: 10px; border-radius: 4px; background: #fff;">
                                 <?php if ($is_image && $download_url && $file_exists): ?>
                                     <div style="margin-bottom: 10px; position: relative;">
-                                        <img src="<?php echo esc_url($download_url); ?>" 
+                                        <img src="<?php echo esc_url($preview_url); ?>" 
                                              alt="<?php echo esc_attr($file_name); ?>"
                                              style="width: 100%; height: 150px; object-fit: cover; border-radius: 4px;"
                                              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -698,7 +673,7 @@ class CodeweberFormsAdmin {
                                 </div>
                                 <?php if ($download_url): ?>
                                     <div style="margin-top: 10px; display: flex; gap: 5px;">
-                                        <a href="<?php echo esc_url($download_url); ?>" target="_blank" class="button button-small" style="flex: 1; text-align: center;">
+                                        <a href="<?php echo esc_url($download_url); ?>" class="button button-small" style="flex: 1; text-align: center;">
                                             <span class="dashicons dashicons-download" style="vertical-align: middle;"></span>
                                             <?php _e('Download', 'codeweber'); ?>
                                         </a>

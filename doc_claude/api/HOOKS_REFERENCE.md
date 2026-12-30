@@ -294,6 +294,37 @@ add_filter('codeweber_forms_custom_consent_labels', function($labels) {
 
 ---
 
+### Forms: REST Submit Filters
+
+**File:** `functions/integrations/codeweber-forms/codeweber-forms-api.php` (`submit_form()`)
+
+| Hook | Args | Purpose |
+|------|------|---------|
+| `codeweber_forms_submit_settings` | `$form_settings, $form_id, $context` (`fields`, `form_type`, `file_ids`, `consents`) | Override recipient / `formTitle` / `submissionName` (server-side `form_name`) or return `WP_Error` to reject the submission |
+| `codeweber_forms_submit_fields` | `$sanitized_fields, $form_id, $form_type` | Add/remove/reorder fields after sanitizing (order = order in email and admin) |
+
+Details and examples: `doc_claude/forms/CODEWEBER_FORMS.md` → «PHP Filters».
+
+---
+
+### Vacancy Resume Extensions
+
+**Hook:** `codeweber_vacancy_resume_extensions`
+
+**File:** `functions/vacancies/vacancy-application.php`
+
+**Purpose:** Allowed resume file extensions for the built-in vacancy application form (used for the file field `accept` attribute, its label and the server-side check).
+
+**Default Value:** `['pdf', 'doc', 'docx', 'rtf', 'odt']`
+
+```php
+add_filter('codeweber_vacancy_resume_extensions', function ($ext) {
+    return array_diff($ext, ['rtf', 'odt']);
+});
+```
+
+---
+
 ### Social Share Networks
 
 **Hook:** `codeweber_share_networks`
