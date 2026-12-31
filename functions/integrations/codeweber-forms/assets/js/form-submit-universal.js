@@ -2415,30 +2415,6 @@
                                 formId === '6119' || formId === 6119;
             const isCodeweberForm = form.classList.contains('codeweber-form');
             
-            // Debug log: cleanup context
-            try {
-                fetch('http://127.0.0.1:7242/ingest/49b89e88-4674-4191-9133-bf7fd16c00a5', {
-                    method: 'POST',
-                    headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({
-                        sessionId: 'debug-session',
-                        runId: 'filepond-clear',
-                        timestamp: Date.now(),
-                        location: 'form-submit-universal.js:success-start',
-                        data: {
-                            formId,
-                            formType,
-                            pondsInForm: (typeof FilePond !== 'undefined' && typeof FilePond.find === 'function') ? ((FilePond.find(form) || []).length) : 'no-FilePond',
-                            pondsInBody: (typeof FilePond !== 'undefined' && typeof FilePond.find === 'function') ? ((FilePond.find(document.body) || []).length) : 'no-FilePond',
-                            fileInputs: Array.from(form.querySelectorAll('input[type="file"][data-filepond="true"]')).map(i => ({id:i.id, dataset:i.dataset.fileIds||'', hasInstance:!!i.filepondInstance})),
-                            filepondRoots: form.querySelectorAll('.filepond--root').length
-                        }
-                    })
-                }).catch(()=>{});
-            } catch(e) {
-                console.warn('[Form Submit] Debug log failed', e);
-            }
-            
             // Получаем контейнер для сообщений
             const formMessages = form.querySelector('.form-messages') || 
                                 form.querySelector('.testimonial-form-messages');

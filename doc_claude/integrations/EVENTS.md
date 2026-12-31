@@ -23,7 +23,11 @@ templates/post-cards/events/card-events.php         # Карточка собы�
 src/assets/js/event-registration-form.js            # JS: submit формы → REST API, success state
 single-events.php                                   # Загружает single.php → default.php
 archive-events.php                                  # Диспетчер: sidebar-обёртка + events_1.php
+taxonomy-event_category.php                         # Рубрика события → archive-events.php
+taxonomy-event_format.php                           # Формат события → archive-events.php
 ```
+
+**Страницы рубрик и форматов** (`/event-category/{slug}/`, `/event-format/{slug}/`) обязаны идти через `archive-events.php`. Без `taxonomy-*.php` WordPress берёт `index.php`, а шаблоны `events_1..8` крутят основной цикл сами — в `index.php` это бесконечный цикл и HTTP 500. Шаблоны учитывают текущую рубрику через `is_tax( 'event_category' )` (активная кнопка фильтра, `currentCat` в JS). Подробнее — `templates/ARCHIVE_SINGLE_PATTERNS.md`, раздел «Страницы таксономий CPT и `index.php`».
 
 ---
 

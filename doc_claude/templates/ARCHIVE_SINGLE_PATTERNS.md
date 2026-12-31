@@ -10,6 +10,24 @@
 
 `single-{post_type}.php` в теме просто делает `require_once single.php` — весь рендеринг централизован в `single.php`.
 
+### Страницы таксономий CPT и `index.php`
+
+Для `/event-category/sport/` WordPress ищет `taxonomy-event_category-sport.php` → `taxonomy-event_category.php` → `taxonomy.php` → `archive.php` → `index.php`. В теме нет ни `taxonomy.php`, ни `archive.php`, поэтому рубрика без своего файла открывается через **`index.php`**.
+
+`index.php` подключает Redux-шаблон архива **внутри** своего `while ( have_posts() )` — по разу на каждую запись. Это годится только для шаблонов-карточек одной записи. Шаблоны, которые сами крутят основной цикл (`while ( have_posts() )`), в `index.php` ломают страницу: в конце их цикла WordPress перематывает запрос, внешний цикл начинается заново и не заканчивается никогда — исчерпание памяти, HTTP 500 примерно через минуту. Шаблоны с собственным `new WP_Query` в `index.php` выводятся N раз.
+
+Свой основной цикл есть у `events_1..8`, `projects_1`, `projects_2`, `projects_it_*`, `staff_1`, `vacancies_1..7`. Собственный `WP_Query` — у `projects_3`, `projects_4`, `services_1..5`.
+
+**Правило:** если у публичной таксономии CPT шаблоны архива рассчитаны на `archive-{cpt}.php`, добавить `taxonomy-{taxonomy}.php`, который подключает этот архив:
+
+```php
+defined( 'ABSPATH' ) || exit;
+
+locate_template( 'archive-events.php', true );
+```
+
+Сделано для `event_category` и `event_format` (`taxonomy-event_category.php`, `taxonomy-event_format.php`). Ещё **не** сделано, хотя проблема та же: `projects_category`, `departments`, `vacancy_schedule`. Рубрики услуг (`service_category`, `types_of_services`) при Redux-шаблоне `default` работают через `index.php` обычным списком, а `services_1..5` текущую рубрику не учитывают — направлять их в `archive-services.php` нельзя без доработки запроса.
+
 ---
 
 ## Архивный шаблон: структура
