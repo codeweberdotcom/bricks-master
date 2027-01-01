@@ -31,10 +31,14 @@ function register_licensor_author_taxonomy()
    $args = array(
       'hierarchical'      => false,
       'labels'            => $labels,
+      // Закрыта на фронтенде: страниц архивов терминов нет, термины доступны в админке.
+      'public'            => false,
+      'publicly_queryable' => false,
       'show_ui'           => true,
+      'show_in_nav_menus' => false,
       'show_admin_column' => true,
-      'query_var'         => true,
-      'rewrite'           => array('slug' => 'licensor-author'),
+      'query_var'         => false,
+      'rewrite'           => false,
       'show_in_rest'      => false,
    );
 

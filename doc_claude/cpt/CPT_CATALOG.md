@@ -2,6 +2,8 @@
 
 Complete reference for all 18 Custom Post Type (CPT) definitions in the CodeWeber theme. Each CPT is defined in `/functions/cpt/cpt-*.php` and registered on the `init` hook.
 
+> **Таксономии:** все таксономии CPT закрыты на фронтенде — страниц архивов терминов нет (`public`, `publicly_queryable`, `query_var`, `rewrite` = `false`; админка и REST работают). Исключение `image_tag`: `public => true` ради поля в окне медиафайла, страницы закрыты остальными параметрами. Значения **Public / Publicly Queryable** в таблицах ниже относятся к самим типам записей, не к их таксономиям. Подробнее — `templates/ARCHIVE_SINGLE_PATTERNS.md`, раздел «Таксономии CPT закрыты на фронтенде».
+
 ---
 
 ## Navigation by Category

@@ -51,7 +51,7 @@ register_taxonomy( 'image_tag', [ 'attachment' ], [
 - Меню **Медиатека → Image Tags**.
 - Колонка «Image Tags» в List-mode таблицы медиатеки.
 - REST endpoint `/wp/v2/image_tag`.
-- Архивный URL `/image-tag/<slug>/`.
+- Архивного URL **нет**: таксономия закрыта на фронтенде (`publicly_queryable`, `query_var`, `rewrite` = `false`). `public` оставлен `true` — без него ядро не выводит поле таксономии в окне медиафайла, и поле меток темы не появится.
 
 ### Autocomplete в Attachment Details modal
 

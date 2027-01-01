@@ -26,14 +26,21 @@ function cw_register_image_tag_taxonomy(): void {
 				'search_items'  => __( 'Search image tags', 'codeweber' ),
 				'not_found'     => __( 'No image tags found', 'codeweber' ),
 			],
-			'public'            => true,
-			'show_ui'           => true,
-			'show_in_menu'      => true,
-			'show_in_rest'      => true,
-			'show_admin_column' => true,
-			'show_tagcloud'     => false,
-			'hierarchical'      => false,
-			'rewrite'           => [ 'slug' => 'image-tag' ],
+			// Закрыта на фронтенде: страниц архивов терминов нет, термины доступны в админке и REST.
+			// public остаётся true: ядро выводит поле таксономии в окне медиафайла только у публичных
+			// таксономий (wp-admin/includes/media.php), а cw_image_tag_attachment_field() строится поверх него.
+			// Страницы закрывают publicly_queryable, query_var и rewrite.
+			'public'             => true,
+			'publicly_queryable' => false,
+			'show_ui'            => true,
+			'show_in_menu'       => true,
+			'show_in_nav_menus'  => false,
+			'show_in_rest'       => true,
+			'show_admin_column'  => true,
+			'show_tagcloud'      => false,
+			'hierarchical'       => false,
+			'query_var'          => false,
+			'rewrite'            => false,
 		]
 	);
 }

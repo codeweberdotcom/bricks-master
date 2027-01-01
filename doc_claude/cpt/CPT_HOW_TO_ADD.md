@@ -119,11 +119,15 @@ function cptui_register_my_taxes_testimonial_category()
     $args = [
         "label" => esc_html__("Categories", "codeweber"),
         "labels" => $labels,
-        "public" => true,
+        // Таксономии темы закрыты на фронтенде: страниц архивов терминов нет
+        "public" => false,
+        "publicly_queryable" => false,
         "hierarchical" => false, // true = categories, false = tags
         "show_ui" => true,
+        "show_in_nav_menus" => false,
         "show_in_rest" => true,
-        "rewrite" => ["slug" => "testimonial-category", "with_front" => true],
+        "query_var" => false,
+        "rewrite" => false,
     ];
 
     register_taxonomy("testimonial_category", ["testimonials"], $args);

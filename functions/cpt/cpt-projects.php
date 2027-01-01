@@ -74,14 +74,15 @@ function cptui_register_my_taxes_projects_category()
 	$args = [
 		"label" => esc_html__("Project Categories", "codeweber"),
 		"labels" => $labels,
-		"public" => true,
-		"publicly_queryable" => true,
+		// Закрыта на фронтенде: страниц архивов терминов нет, термины доступны в админке и REST.
+		"public" => false,
+		"publicly_queryable" => false,
 		"hierarchical" => true,  // Changed to hierarchical for better categorization
 		"show_ui" => true,
 		"show_in_menu" => true,
-		"show_in_nav_menus" => true,
-		"query_var" => true,
-		"rewrite" => ['slug' => 'projects_category', 'with_front' => true],
+		"show_in_nav_menus" => false,
+		"query_var" => false,
+		"rewrite" => false,
 		"show_admin_column" => true,
 		"show_in_rest" => true,
 		"show_tagcloud" => false,
