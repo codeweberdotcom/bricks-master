@@ -70,14 +70,16 @@ function cptui_register_my_taxes_towns()
    $args = [
       "label" => esc_html__("Towns", "codeweber"),
       "labels" => $labels,
-      "public" => true,
+      // Закрыта на фронтенде: страниц архивов терминов нет, термины доступны в админке и REST.
+      // Клик по городу в сетке открывает боковую панель с картой офисов (data-office-map).
+      "public" => false,
       "publicly_queryable" => false,
       "hierarchical" => false,
       "show_ui" => true,
       "show_in_menu" => true,
-      "show_in_nav_menus" => true,
-      "query_var" => true,
-      "rewrite" => ['slug' => 'towns', 'with_front' => true],
+      "show_in_nav_menus" => false,
+      "query_var" => false,
+      "rewrite" => false,
       "show_admin_column" => true,
       "show_in_rest" => true,
       "show_tagcloud" => false,

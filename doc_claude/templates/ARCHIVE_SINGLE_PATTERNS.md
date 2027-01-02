@@ -26,13 +26,19 @@
 'rewrite'            => false,
 ```
 
-Закрыты: `event_category`, `event_format`, `service_category`, `types_of_services`, `projects_category`, `departments`, `vacancy_type`, `vacancy_schedule`, `clients_category`, `document_category`, `document_type`, `faq_categories`, `faq_tag`, `licensor_author`, `image_tag`, `towns` (у `towns` закрыта через `publicly_queryable => false`).
+Закрыты: `event_category`, `event_format`, `service_category`, `types_of_services`, `projects_category`, `departments`, `vacancy_type`, `vacancy_schedule`, `clients_category`, `document_category`, `document_type`, `faq_categories`, `faq_tag`, `licensor_author`, `image_tag`, `towns`.
 
 **Исключение — `image_tag`:** `public => true`, закрыта через `publicly_queryable`, `query_var`, `rewrite`, `show_in_nav_menus`. Ядро выводит поле таксономии в окне медиафайла только у публичных таксономий (`wp-admin/includes/media.php`), а поле меток темы строится поверх него — с `public => false` присвоить метку изображению нельзя.
 
 Что даёт `public => false` кроме закрытых страниц:
 - таксономия выпадает из живого поиска темы (`codeweber_search_get_taxonomies()` берёт только публичные) — нет ссылок на несуществующие страницы;
 - в админке у термина пропадают ссылка «Перейти», пункт в «Меню», поле «Альтернативный заголовок» плагина (`AltTitleMeta` — только публичные) и SEO-блок Rank Math.
+
+**Ссылки в карточках рубрик** (блок Post Grid, источник «Таксономия» → `cw_render_term_card()` в `functions/post-card-templates.php`): `get_term_link()` у закрытой таксономии отдаёт `?taxonomy=…&term=…` — это главная. Поэтому у закрытой рубрики (`! is_taxonomy_viewable()`) ссылка заменяется:
+- города (`towns`) в шаблонах `cells` и `cells-1` → `#`: это кнопка боковой панели с картой офисов города (`data-office-map`, обработчик в `cpt-offices.php`), своей страницы у города нет;
+- остальные → архив типа записей рубрики (`get_post_type_archive_link( $taxonomy->object_type[0] )`, например услуги → `/services/`), если архива нет → `#`.
+
+Рубрики WooCommerce и другие открытые таксономии ведут на страницу термина как обычно. Прямые вызовы `get_term_link()` в других шаблонах (бейджи в `sidebars.php`, хлебные крошки, single проектов, дочерние рубрики в `card-subcats.php`) этой заменой не покрыты.
 
 После изменения `rewrite` на сайте нужно сбросить постоянные ссылки (`wp rewrite flush` или «Настройки → Постоянные ссылки → Сохранить»); сама тема сбрасывает их только при `after_switch_theme`.
 

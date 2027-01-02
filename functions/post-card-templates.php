@@ -141,6 +141,22 @@ function cw_render_term_card( $term, $template_name = 'overlay-5', $display_sett
         return '';
     }
 
+    // Рубрика закрыта на фронтенде — страницы термина нет.
+    // Города в сетке (cells, cells-1) — только кнопка боковой панели с картой офисов
+    // (data-office-map), поэтому адрес не нужен: '#'.
+    // Остальные ведут на архив типа записей рубрики, если он есть, иначе '#'.
+    if ( ! is_taxonomy_viewable( $term->taxonomy ) ) {
+        $term_link = '#';
+        $is_map_cell = 'towns' === $term->taxonomy && in_array( $template_name, [ 'cells', 'cells-1' ], true );
+        $tax_obj     = get_taxonomy( $term->taxonomy );
+        if ( ! $is_map_cell && $tax_obj && ! empty( $tax_obj->object_type ) ) {
+            $archive_link = get_post_type_archive_link( $tax_obj->object_type[0] );
+            if ( $archive_link ) {
+                $term_link = $archive_link;
+            }
+        }
+    }
+
     $image_size   = $template_args['image_size'] ?? 'full';
     $thumbnail_id = (int) get_term_meta( $term->term_id, 'thumbnail_id', true );
     $image_url    = '';
